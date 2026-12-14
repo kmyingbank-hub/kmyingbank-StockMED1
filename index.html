@@ -2,6 +2,20 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
+<script>
+/* ถ้าโค้ดพัง ให้แสดงข้อความบนจอแทนจอขาว */
+window.__bootErr = function (msg) {
+  try {
+    if (document.getElementById('bootErr')) return;
+    var d = document.createElement('div'); d.id = 'bootErr';
+    d.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#fff3f3;border:2px solid #d9473a;border-radius:14px;padding:12px 14px;font:15px/1.5 sans-serif;color:#7a1f17;box-shadow:0 6px 20px rgba(0,0,0,.2)';
+    d.innerHTML = '<b>แอปโหลดไม่สำเร็จ</b><br>ลองปิดแล้วเปิดใหม่ หรือเปิดลิงก์ใน Safari / Chrome<br><small style="color:#888;word-break:break-all">' + String(msg).slice(0, 200).replace(/</g, '&lt;') + '</small><br><button onclick="location.reload()" style="margin-top:8px;padding:6px 14px;border-radius:99px;border:0;background:#2f4b7c;color:#fff">โหลดใหม่</button>';
+    (document.body || document.documentElement).appendChild(d);
+  } catch (e) {}
+};
+window.addEventListener('load', function () { setTimeout(function () { window.__booted = true; }, 4000); });
+window.addEventListener('error', function (e) { if (window.__booted) return; if (e && e.message && !/ResizeObserver|Script error/i.test(e.message) && !(e.target && e.target !== window)) window.__bootErr(e.message + (e.lineno ? ' (บรรทัด ' + e.lineno + ')' : '')); });
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2f4b7c">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -82,6 +96,15 @@ a{color:var(--lav-d)}
 .res-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1.5px solid var(--line);border-radius:14px;margin-bottom:6px;background:#fff;cursor:pointer}.res-row:hover{border-color:#2f4b7c}
 .res-row .ai-b{flex:1;min-width:0}.res-row .ai-b b{line-height:1.3}.res-h{font-size:13px;color:#6b7785;margin:10px 2px 6px}
 @media(max-width:600px){.info-img{width:96px;height:96px}.info-top h3{font-size:17px}}
+#printView{display:none}#printView.on{display:block;position:fixed;inset:0;z-index:9500;background:#e9edf3;overflow:auto;-webkit-overflow-scrolling:touch}
+.pv-bar{position:sticky;top:0;z-index:2;display:flex;gap:8px;align-items:center;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#2f4b7c;color:#fff;font-family:Prompt,Sarabun,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.pv-bar b{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-bar button{border:0;border-radius:999px;padding:8px 14px;font:600 14px Prompt,Sarabun,sans-serif;cursor:pointer;white-space:nowrap}.pv-back{background:#fff;color:#2f4b7c}.pv-print{background:#ff8fab;color:#fff}
+.pv-wrap{padding:12px 8px 30px}#pvHost{display:block;width:max-content;margin:0 auto;box-shadow:0 4px 18px rgba(20,40,70,.18);background:#fff}
+body.pv-on{overflow:hidden}
+@media print{html.pv-on{background:#fff!important}body.pv-on{overflow:visible!important;background:#fff!important}body.pv-on>*:not(#printView){display:none!important}
+  body.pv-on #printView{position:static!important;overflow:visible!important;background:#fff!important;inset:auto}
+  body.pv-on .pv-bar{display:none!important}body.pv-on .pv-wrap{padding:0!important}body.pv-on #pvHost{zoom:1!important;box-shadow:none!important;width:auto!important;margin:0!important}}
 .dv{position:fixed;inset:0;z-index:9000;background:#eef1f6;display:flex;flex-direction:column}
 .dv-bar{display:flex;align-items:center;gap:10px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(180deg,#3a5a8f,#2f4b7c);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 .dv-back{border:0;background:#fff;color:#2f4b7c;border-radius:99px;padding:8px 16px;font:600 15px Prompt,Sarabun,sans-serif;cursor:pointer;flex:none}
@@ -1236,7 +1259,7 @@ function resetAdminPin() {
           <label class="f">วันที่ยืม<input class="in" type="date" id="lnDate"></label>
           <label class="f">กำหนดคืนวันที่<input class="in" type="date" id="lnDue"></label>
           <label class="f">หน่วยงานผู้ยืม<input class="in" id="lnFrom" placeholder="เช่น หอผู้ป่วย 5A / OPD ศัลยกรรม"></label>
-          <label class="f">หน่วยงานผู้ให้ยืม<input class="in" id="lnTo" value="OPD MED1"></label>
+          <label class="f">หน่วยงานผู้ให้ยืม <span class="small muted">🔒</span><input class="in" id="lnTo" value="OPD MED1" readonly tabindex="-1" title="ล็อกไว้เป็น OPD MED1" style="background:#eef2f8;color:#2f4b7c;font-weight:600;cursor:not-allowed"></label>
         </div>
       </div>
       <div class="loan-sec">
@@ -2316,7 +2339,7 @@ function handleScanText(txt, src){
   const it = findByText(txt);
   if (it && loanScan) { const now = Date.now(); if (src === 'live' && lastScan.code === it.code && now - lastScan.t < 1500) return; lastScan = {code: it.code, t: now}; beep(); loanAddCode(it.code); return; }
   if (!it) {
-    const code = (String(txt).match(/(?<!\d)\d{10}(?!\d)/) || [''])[0];
+    const code = (String(txt).match(/(?:^|\D)(\d{10})(?!\d)/) || ['', ''])[1];
     setStatus(`อ่านได้ "${esc(txt.slice(0, 40))}" แต่ไม่พบรหัสพัสดุในระบบ` + (code ? ` <button class="btn pink sm" type="button" data-create-scan="${code}">➕ สร้างรายการ ${code}</button>` : ''), 'err', true); return;
   }
   const now = Date.now();
@@ -2672,22 +2695,47 @@ const PW_CSS = `@media screen{html{background:#e9edf3}body{margin:0!important}.p
   .pw-wrap{padding:12px 0 24px;overflow-x:hidden}.pw-paper{background:#fff;width:var(--pw,186mm);margin:0 auto;padding:var(--pp,12mm);box-sizing:content-box;box-shadow:0 4px 18px rgba(20,40,70,.18);transform-origin:top left}}
   @media print{.pw-bar{display:none!important}.pw-wrap,.pw-paper{padding:0!important;margin:0!important;box-shadow:none!important;width:auto!important;zoom:1!important}.pw-paper{padding-right:2px!important}}`;
 function openPrintWin(title, css, body, {font = 'Sarabun:wght@400;600;700', delay = 800, paperW = '186mm', paperPad = '12mm'} = {}){
-  const w = window.open('', '_blank');
-  if (!w) { toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ — กรุณาอนุญาต pop-up', 'err'); return null; }
-  const back = location.href.split('#')[0];
-  w.document.write(`<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
-    <link href="https://fonts.googleapis.com/css2?family=${font}&family=Prompt:wght@600&display=swap" rel="stylesheet"><style>${css}${PW_CSS}:root{--pw:${paperW};--pp:${paperPad}}</style></head>
-    <body><div class="pw-bar"><button class="pw-back" onclick="goBack()">← กลับ</button><b>${esc(title)}</b><button class="pw-print" onclick="print()">🖨️ พิมพ์</button></div>
-    <div class="pw-wrap"><div class="pw-paper" id="pwPaper">${body}</div></div>
-    <script>
-      function goBack(){ try { window.close(); } catch(e){} setTimeout(function(){ if (!window.closed) { if (history.length > 1) history.back(); else location.href = ${JSON.stringify(back)}; } }, 250); }
-      function fit(){ var p = document.getElementById('pwPaper'); p.style.zoom = 1; var full = p.offsetWidth, room = document.documentElement.clientWidth - 12; p.style.zoom = full > room ? (room / full).toFixed(3) : 1; }
-      addEventListener('resize', fit); fit(); setTimeout(fit, 300);
-      addEventListener('beforeprint', function(){ document.getElementById('pwPaper').style.zoom = 1; }); addEventListener('afterprint', fit);
-      setTimeout(function(){ print(); }, ${delay});
-    <\/script></body></html>`);
-  w.document.close();
-  return w;
+  /* แสดงหน้าพิมพ์ "ในแอป" (ไม่เปิดหน้าต่างใหม่) — ใช้ได้บน iPhone / แอปที่ติดตั้งบนหน้าจอโฮม */
+  let v = document.getElementById('printView');
+  if (!v) {
+    v = document.createElement('div'); v.id = 'printView';
+    v.innerHTML = `<div class="pv-bar"><button type="button" class="pv-back">← กลับ</button><b class="pv-t"></b><button type="button" class="pv-print">🖨️ พิมพ์ / บันทึก PDF</button></div><div class="pv-wrap"><div id="pvHost"></div></div>`;
+    document.body.appendChild(v);
+    v.querySelector('.pv-back').addEventListener('click', () => closePrintView(false));
+    v.querySelector('.pv-print').addEventListener('click', doPrintView);
+    v._root = v.querySelector('#pvHost').attachShadow({mode: 'open'});
+    addEventListener('resize', fitPrintView);
+    addEventListener('beforeprint', () => { const h = document.getElementById('pvHost'); if (h && document.body.classList.contains('pv-on')) h.style.zoom = 1; });
+    addEventListener('afterprint', fitPrintView);
+    addEventListener('popstate', () => closePrintView(true));
+  }
+  const pages = (css.match(/@page\s*\{[^}]*\}/g) || ['@page{size:A4;margin:12mm}']).join('');
+  const inner = css.replace(/@page\s*\{[^}]*\}/g, '').replace(/(^|[\s}])html\s*\{/g, '$1:host{').replace(/(^|[\s},])body(?=[\s{,.:])/g, '$1:host');
+  let pg = document.getElementById('pvPageCss'); if (!pg) { pg = document.createElement('style'); pg.id = 'pvPageCss'; document.head.appendChild(pg); }
+  pg.textContent = pages;
+  v.querySelector('.pv-t').textContent = title; document.title = title;
+  v._root.innerHTML = `<style>:host{display:block;background:#fff;color:#111;font-family:Sarabun,Prompt,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}${inner}
+    .pw-paper{background:#fff;width:${paperW};padding:${paperPad};box-sizing:content-box}
+    @media print{.pw-paper{width:auto!important;padding:0 2px 0 0!important}}</style><div class="pw-paper">${body}</div>`;
+  v.classList.add('on'); document.body.classList.add('pv-on'); document.documentElement.classList.add('pv-on'); v.scrollTop = 0;
+  if (!(history.state && history.state.pv)) { try { history.pushState({pv: 1}, ''); } catch (e) {} }
+  fitPrintView(); setTimeout(fitPrintView, 300);
+  const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (!iOS && delay) setTimeout(() => { if (document.body.classList.contains('pv-on')) doPrintView(); }, delay + 400);
+  return v;
+}
+function fitPrintView(){
+  const h = document.getElementById('pvHost'); if (!h || !document.body.classList.contains('pv-on')) return;
+  h.style.zoom = 1; const full = h.offsetWidth, room = document.documentElement.clientWidth - 16;
+  h.style.zoom = full > room ? (room / full).toFixed(3) : 1;
+}
+function doPrintView(){ const h = document.getElementById('pvHost'); if (h) h.style.zoom = 1; setTimeout(() => { try { window.print(); } catch (e) {} fitPrintView(); }, 50); }
+const APP_TITLE = document.title;
+function closePrintView(fromPop){
+  const v = document.getElementById('printView'); if (!v || !v.classList.contains('on')) return;
+  v.classList.remove('on'); document.body.classList.remove('pv-on'); document.documentElement.classList.remove('pv-on'); document.title = APP_TITLE;
+  const pg = document.getElementById('pvPageCss'); if (pg) pg.textContent = '';
+  if (!fromPop && history.state && history.state.pv) { try { history.back(); } catch (e) {} }
 }
 function printMonthReport(){
   const m = +$('#dMonth').value, y = +$('#dYear').value, tx = monthTx().sort((a, b) => a.ts - b.ts);
@@ -2709,7 +2757,7 @@ function printMonthReport(){
     .ft{margin-top:10px;font-size:9pt;color:#777;text-align:right}`;
   const body = `<div class="hd"><div style="display:flex;align-items:center;gap:10px"><img src="${CRA_LOGO}" alt="" style="height:16mm"><div><h1>รายงานการเบิก–รับวัสดุสำนักงาน</h1><div class="sub">คลังวัสดุสำนักงาน OPD MED1 · โรงพยาบาลจุฬาภรณ์</div></div></div>
     <div style="text-align:right;white-space:nowrap;padding-left:10px"><b style="font-size:13pt">ประจำเดือน${TH_MONTH_FULL[m]} พ.ศ. ${y + 543}</b><div class="sub">พิมพ์เมื่อ ${fmtDT(Date.now())}</div></div></div>
-    <div class="kp"><div>เบิกออก<br>(รายการ/ครั้ง)<b>${outs.length}</b></div><div>จำนวนที่<br>เบิกรวม<b>${sum(outs).toLocaleString('th-TH')}</b></div><div>รับเข้า<br>(รายการ/ครั้ง)<b>${ins.length}</b></div>
+    <div class="kp"><div>เบิกออก<br>(รายการ/ครั้ง)<b>${outs.length}/${new Set(outs.map(t => (t.by || '').trim() + '|' + new Date(t.ts).toDateString())).size}</b></div><div>จำนวนที่<br>เบิกรวม<b>${sum(outs).toLocaleString('th-TH')}</b></div><div>รับเข้า<br>(รายการ/ครั้ง)<b>${ins.length}/${new Set(ins.map(t => t.doc ? 'd' + t.doc + '|' + t.ts : t.id)).size}</b></div>
       <div>รายการที่<br>ถูกเบิก<b>${Object.keys(agg).length}</b></div><div>ใกล้หมด / หมด<br>(ปัจจุบัน)<b>${low.length}</b></div></div>
     <div class="two"><div><h2>รายการที่เบิกบ่อย (Top 10)</h2>${T(['อันดับ','รหัสพัสดุ','รายการ','<span class="n">ครั้ง</span>','<span class="n">จำนวน</span>'],
       top.map((a, i) => `<tr><td class="c">${i + 1}</td><td>${a.code}</td><td>${esc(a.name)}</td><td class="n">${a.n}</td><td class="n">${a.qty} ${esc(baseUnit(a.unit || ''))}</td></tr>`).join(''))}</div>
@@ -2785,7 +2833,7 @@ function openItemRaw(code, prefill, onSaved){
 // สร้างจากคำค้นที่หาไม่เจอ: ตัวเลข 10 หลัก → รหัส, อย่างอื่น → ชื่อ
 function createFromQuery(q, onSaved){
   q = String(q || '').trim(); hideSugg();
-  const code = (q.match(/(?<!\d)\d{10}(?!\d)/) || [''])[0];
+  const code = (q.match(/(?:^|\D)(\d{10})(?!\d)/) || ['', ''])[1];
   const name = code ? q.replace(code, '').trim() : q;
   openItem(null, {code, name, cat: $('#fCat') && $('#fCat').value || ''}, onSaved);
 }
@@ -2828,7 +2876,7 @@ const TESS_URL = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract
 const XLSX_URL = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
 const DOC_UNIT_TH = {each: 'ชิ้น', ea: 'ชิ้น', pc: 'ชิ้น', box: 'กล่อง', rea: 'รีม', ream: 'รีม', roll: 'ม้วน', pack: 'แพ็ค', pac: 'แพ็ค', book: 'เล่ม', set: 'ชุด', bottle: 'ขวด', pad: 'แผ่น', can: 'กระป๋อง'};
 const UNIT_RE = /\b(Each|Box|REA|Ream|Roll|Pack(?:\s*\/\s*\d+)?|Book|Set|Bottle|Pad|Can|EA|PC|PAC)\b/i;
-const CODE_RE = /(?<!\d)(4\d{9})(?!\d)/;
+const CODE_RE = /(?:^|\D)(4\d{9})(?!\d)/;
 let IMP = null, impMode = 'file';
 function loadScript(src, globalName){
   if (window[globalName]) return Promise.resolve(window[globalName]);
@@ -2848,11 +2896,11 @@ function qtyNums(s){
 function parseIssueDoc(text){
   const T = String(text).replace(/\r/g, '').replace(/[|]/g, ' ');
   const doc = {
-    no: (T.match(/เลขที่\D{0,12}(\d{8,12})/) || T.match(/(?<!\d)(6\d{9})(?!\d)/) || [])[1] || '',
+    no: (T.match(/เลขที่\D{0,12}(\d{8,12})/) || T.match(/(?:^|\D)(6\d{9})(?!\d)/) || [])[1] || '',
     date: '', resv: (T.match(/Reservation\D{0,12}(\d{6,12})/i) || [])[1] || '',
     dept: ((T.match(/หน่วยงาน\s*[:：]?\s*([^\n]+)/) || [])[1] || '').split(/\s{2,}|เลขที่/)[0].trim()
   };
-  const d8 = (T.match(/Posting\s*Date\D{0,12}(20\d{6})/i) || T.match(/(?<!\d)(20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?!\d)/) || [])[1];
+  const d8 = (T.match(/Posting\s*Date\D{0,12}(20\d{6})/i) || T.match(/(?:^|\D)(20\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01]))(?!\d)/) || [])[1];
   if (d8) doc.date = `${d8.slice(0, 4)}-${d8.slice(4, 6)}-${d8.slice(6, 8)}`;
   const lines = T.split('\n'), rows = [], seen = new Set();
   for (let i = 0; i < lines.length; i++) {
@@ -2860,10 +2908,10 @@ function parseIssueDoc(text){
     if (!cm) continue;
     const code = cm[1];
     if (/^6\d{9}$/.test(code)) continue;
-    const rest = ln.slice(cm.index + 10);
+    const rest = ln.slice(cm.index + cm[0].length);
     let nums = qtyNums(rest);
     for (let j = i + 1; !nums.length && j <= i + 2 && j < lines.length && !CODE_RE.test(lines[j]); j++) nums = qtyNums(lines[j]);
-    if (!nums.length) { const plain = rest.match(/(?<![\d.])\d+(?:\.\d+)?(?![\d.])/g); if (plain) nums = [parseFloat(plain[plain.length - 1])]; }
+    if (!nums.length) { const plain = [...rest.matchAll(/(?:^|[^\d.])(\d+(?:\.\d+)?)(?![\d.])/g)].map(m => m[1]); if (plain.length) nums = [parseFloat(plain[plain.length - 1])]; }
     const um = rest.match(UNIT_RE);
     let docName = (um ? rest.slice(0, um.index) : rest).replace(/\d+[.,]\d{3}.*$/, '').replace(/\t.*$/, '').trim();
     const qty = nums.length ? nums[nums.length - 1] : null;      // คอลัมน์ขวาสุด = จำนวนคลังจ่าย
@@ -3634,7 +3682,7 @@ function renderLoans(){
         <label class="f">วันที่คืน<input class="in r-date" type="date" value="${isoToday()}"></label>
         <label class="f">เวลา<input class="in r-time" type="time" value="${new Date().toTimeString().slice(0, 5)}"></label>
         <label class="f">ผู้คืน<input class="in r-by" value="${esc(L.req || '')}"></label>
-        <label class="f">ผู้รับคืน<input class="in r-recv" value="OPD MED1" readonly style="background:#eef2f8;color:#2f4b7c;font-weight:600"></label>
+        <label class="f">ผู้รับคืน<input class="in r-recv" value="" placeholder="ชื่อ–สกุล ผู้รับคืน"></label>
         <input type="hidden" class="r-unit" value="OPD MED1">
         <label class="f">สภาพของที่คืน<input class="in r-cond" placeholder="เช่น ครบ สภาพดี"></label>
         <div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn pink sm" data-lact="retok">💾 ยืนยันการคืน</button></div>
@@ -3646,7 +3694,7 @@ function renderLoans(){
 }
 function loanCollect(){
   const items = $$('#lnItems .loan-row').map(r => ({code: r.dataset.code || '', name: r.querySelector('.nm').value.trim(), qty: +r.querySelector('.qt').value || 0, unit: r.querySelector('.unit').value.trim()})).filter(x => x.name);
-  return {date: $('#lnDate').value, due: $('#lnDue').value, to: $('#lnTo').value.trim(), from: $('#lnFrom').value.trim(), items,
+  return {date: $('#lnDate').value, due: $('#lnDue').value, to: 'OPD MED1', from: $('#lnFrom').value.trim(), items,
     req: $('#lnReq').value.trim(), give: $('#lnGive').value.trim(), tel: $('#lnTel').value.trim(), note: $('#lnNote').value.trim()};
 }
 function loanSave(){
@@ -3666,7 +3714,7 @@ function printLoan(L){
   const slip = (part) => `<section class="slip">
     <div class="hd"><div class="brand"><img class="logo" src="${CRA_LOGO}" alt=""><div><h1>ใบยืม – คืน</h1><div class="sub2">คลังวัสดุสำนักงาน OPD MED1</div></div></div>
       <div class="no">เลขที่ ${blank ? '..............' : esc(L.no)}</div></div>
-    <p style="display:flex;justify-content:space-between;gap:10px"><span>เรียน หน่วยงาน ${v(blank ? 'OPD MED1' : (L.to || 'OPD MED1'))}</span><span>วันที่ ${v(blank ? '' : thDate(L.date), '.............................')}</span></p>
+    <p style="display:flex;justify-content:space-between;gap:10px"><span>หน่วยงานผู้ให้ยืม <b class="lock">OPD MED1</b></span><span>วันที่ ${v(blank ? '' : thDate(L.date), '.............................')}</span></p>
     <p>หน่วยงานผู้ยืม ${v(blank ? '' : L.from, '..............................................')} &nbsp; โทร (เบอร์หน่วยงาน) ${v(blank ? '' : L.tel, '....................')}</p>
     <p>ขอยืมวัสดุ / อุปกรณ์ ดังนี้</p>
     <table><thead><tr><th style="width:8%">ลำดับ</th><th>รายการ</th><th style="width:16%">จำนวน</th><th style="width:16%">หน่วย</th></tr></thead>
@@ -3674,24 +3722,24 @@ function printLoan(L){
     <p>โดยมีกำหนดคืนวันที่ ${v(blank ? '' : thDate(L.due), '.............................................')}${!blank && L.note ? ` &nbsp; หมายเหตุ: ${esc(L.note)}` : ''}</p>
     <div class="sig3">
       <div>ลงชื่อ ${blank || !L.req ? '..................................' : `<u>&nbsp;${esc(L.req)}&nbsp;</u>`}<br>( ${blank || !L.req ? '.......................................' : esc(L.req)} )<br><b>ผู้ขอยืม</b> · หน่วยงาน ${blank ? '..........................' : esc(L.from)}</div>
-      <div>ลงชื่อ ..................................<br>( ${blank || !L.give ? '.......................................' : esc(L.give)} )<br><b>ผู้อนุมัติให้ยืม</b></div>
+      <div>ลงชื่อ ${blank || !L.give ? '..................................' : `<u>&nbsp;${esc(L.give)}&nbsp;</u>`}<br>( ${blank || !L.give ? '.......................................' : esc(L.give)} )<br><b>ผู้อนุมัติให้ยืม</b> · หน่วยงาน OPD MED1</div>
     </div>
     <div class="ret"><b>ส่วนการคืน</b>
       <p>วันที่รับของคืน ${v(!blank && L.ret ? thDate(L.ret.date) : '', '.................................')} เวลา ${v(!blank && L.ret ? L.ret.time : '', '...............')} น. &nbsp; สภาพ ${v(!blank && L.ret ? L.ret.cond : '', '..............................')}</p>
       <div class="sig2">
         <div>${(() => { const n = blank ? '' : (L.ret && L.ret.by) || L.req || ''; return n ? `ลงชื่อ <u>&nbsp;${esc(n)}&nbsp;</u><br>( ${esc(n)} )` : 'ลงชื่อ ..................................<br>( ....................................... )'; })()}<br><b>ผู้คืน</b> · หน่วยงาน ${blank ? '..........................' : esc(L.from)}</div>
-        <div>ลงชื่อ <u>&nbsp;OPD MED1&nbsp;</u><br>( OPD MED1 )<br><b>ผู้รับคืน</b></div>
+        <div>${(() => { const n = !blank && L.ret && L.ret.recv && L.ret.recv !== 'OPD MED1' ? L.ret.recv : ''; return n ? `ลงชื่อ <u>&nbsp;${esc(n)}&nbsp;</u><br>( ${esc(n)} )` : 'ลงชื่อ ..................................<br>( ....................................... )'; })()}<br><b>ผู้รับคืน</b> · หน่วยงาน OPD MED1</div>
       </div></div>
   </section>`;
-  const css = `@page{size:A4;margin:7mm 11mm}body{font-family:Sarabun,Prompt,sans-serif;color:#111;font-size:10.5pt;margin:0}
+  const css = `@page{size:A4;margin:7mm 11mm}body{font-family:Sarabun,Prompt,sans-serif;color:#111;font-size:12pt;margin:0}
     .slip{min-height:128mm;box-sizing:border-box;border:1.5px solid #2f4b7c;border-radius:6px;padding:5mm 7mm;display:flex;flex-direction:column}
     .cut{border-top:1.5px dashed #888;margin:3mm 0 2mm;position:relative;text-align:center;font-size:8.5pt;color:#888}.cut span{background:#fff;position:relative;top:-8px;padding:0 6px}
-    .brand{display:flex;align-items:center;gap:8px}.logo{height:14mm;width:auto;object-fit:contain}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2f4b7c;padding-bottom:4px;margin-bottom:5px}
-    h1{font-size:13.5pt;margin:0;color:#2f4b7c}.sub{font-size:9.5pt;color:#444}.no{text-align:right;font-weight:700;font-size:10.5pt}.part{display:inline-block;border:1.8px solid #2f4b7c;color:#2f4b7c;border-radius:5px;padding:1px 12px;font-size:12pt;font-weight:700;margin-bottom:3px}.sub2{font-size:12pt;font-weight:700;color:#2f4b7c}
-    p{margin:2px 0}u{text-decoration:none;border-bottom:1px dotted #333;font-weight:600}.dot{color:#666}
-    table{width:100%;border-collapse:collapse;margin:3px 0;font-size:10.5pt}th,td{border:1px solid #8a96a3;padding:0 6px;height:14px}th{background:#2f4b7c;color:#fff;font-weight:600}tbody tr:nth-child(even) td{background:#f3f6fb}.c{text-align:center}
-    .sig3{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:9.5pt;margin-top:auto;padding-top:2.5mm;line-height:1.35}
-    .ret{border-top:1px solid #9aa6b5;margin-top:5px;padding-top:3px;font-size:10pt}.sig2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:9.5pt;padding-top:2.5mm;line-height:1.35}`;
+    .brand{display:flex;align-items:center;gap:8px}.logo{height:16mm;width:auto;object-fit:contain}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2f4b7c;padding-bottom:4px;margin-bottom:5px}
+    h1{font-size:16pt;margin:0;color:#2f4b7c}.sub{font-size:9.5pt;color:#444}.no{text-align:right;font-weight:700;font-size:12pt}.part{display:inline-block;border:1.8px solid #2f4b7c;color:#2f4b7c;border-radius:5px;padding:1px 12px;font-size:12pt;font-weight:700;margin-bottom:3px}.sub2{font-size:13.5pt;font-weight:700;color:#2f4b7c}
+    p{margin:2px 0}u{text-decoration:none;border-bottom:1px dotted #333;font-weight:600}.dot{color:#666}.lock{color:#2f4b7c;font-size:13pt}
+    table{width:100%;border-collapse:collapse;margin:3px 0;font-size:12pt}th,td{border:1px solid #8a96a3;padding:1px 6px;height:18px}th{background:#2f4b7c;color:#fff;font-weight:600}tbody tr:nth-child(even) td{background:#f3f6fb}.c{text-align:center}
+    .sig3{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:11pt;margin-top:auto;padding-top:2.5mm;line-height:1.35}
+    .ret{border-top:1px solid #9aa6b5;margin-top:5px;padding-top:3px;font-size:12pt}.sig2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:11pt;padding-top:2.5mm;line-height:1.35}`;
   const html = slip();
   openPrintWin(`ใบยืม ${blank ? '(ฟอร์มเปล่า)' : L.no}`, css, html, {delay: 600, paperW: '188mm', paperPad: '9mm'});
 }
