@@ -89,6 +89,7 @@ h1,h2,h3,h4,.btn,.tab,.chip,.badge,.seg button,label.t{font-family:"Prompt","Sar
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--lav-d)}
 .hidden{display:none!important}
+.qr-card{position:relative}.qr-card.qr-out{opacity:.55}.qr-outtag{position:absolute;top:6px;left:6px;background:#fde3e3;color:#b42318;border:1px solid #f3b4ae;border-radius:99px;font-size:11px;font-weight:700;padding:1px 8px;z-index:2}
 .info-top{display:flex;gap:14px;align-items:flex-start}.info-img{width:120px;height:120px;flex:none;border-radius:16px;overflow:hidden;background:#fff;border:1.5px solid var(--line)}.info-img>*{width:100%;height:100%;object-fit:contain}
 .info-top h3{margin:0 0 4px;font-size:19px;line-height:1.35}.info-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:12px 0;font-size:15px}.info-grid span{color:#6b7785}
 .info-st{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600}.info-st.ok{background:#e3f4ec;color:#1e6b4f}.info-st.low{background:#fff3d6;color:#9a6a00}.info-st.out{background:#fde3e3;color:#b42318}
@@ -308,7 +309,7 @@ label.f>.in{color:var(--text);font-size:15px}
 @media(max-width:600px){#view-dash .sec-title .exp-dd{flex:1 1 45%}#view-dash .sec-title .exp-dd summary{width:100%;justify-content:center;box-sizing:border-box}.exp-menu{right:0;left:auto}}
 .cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
 .cmp-card{border:1px solid var(--line,#e3e8f0);border-radius:14px;padding:12px 14px;background:#fff}
-.cmp-t{font-weight:700;color:#2f4b7c;margin-bottom:8px;font-family:Prompt,sans-serif}
+.cmp-t{font-weight:700;color:#2f4b7c;margin-bottom:8px;font-family:Prompt,sans-serif;font-size:15px;line-height:1.4;display:flex;flex-direction:column}.cmp-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cmp-t i{font-style:normal;font-weight:500;color:#8a95a3;font-size:13px}
 .cmp-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cmp-it{border-radius:12px;padding:8px 10px;text-align:center}.cmp-it.a{background:#eef3fb}.cmp-it.b{background:#fdf0f4}
 .cmp-it .lb{font-weight:700;font-size:15px;word-break:keep-all;line-height:1.35}.cmp-it.a .lb{color:#2f4b7c}.cmp-it.b .lb{color:#b0306a}
@@ -488,6 +489,7 @@ pre.code{background:#1f2933;color:#e6edf5;border-radius:14px;padding:12px;overfl
 .loan-badge{background:#d9473a;color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 5px;margin-left:4px;display:inline-block;text-align:center}.loan-badge.hidden{display:none}
 .loan-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .loan-grid .full{grid-column:1/-1}
+.req{color:#d9473a;font-weight:700}.in.err{border-color:#d9473a!important;box-shadow:0 0 0 3px rgba(217,71,58,.18)!important;background:#fff6f5}
 @media(max-width:600px){.loan-grid{grid-template-columns:minmax(0,1fr)}}
 .loan-items{display:flex;flex-direction:column;gap:6px}
 .loan-row{display:grid;grid-template-columns:22px minmax(0,1fr) 96px 110px 30px;gap:6px;align-items:center}
@@ -1256,27 +1258,28 @@ function resetAdminPin() {
       <div class="loan-sec">
         <h3>ข้อมูลการยืม</h3>
         <div class="loan-grid">
+          <label class="f">หน่วยงานผู้ให้ยืม 🔒<input class="in" id="lnTo" value="OPD MED1" readonly tabindex="-1" title="ล็อกไว้เป็น OPD MED1" style="background:#eef2f8;color:#2f4b7c;font-weight:600;cursor:not-allowed"></label>
           <label class="f">วันที่ยืม<input class="in" type="date" id="lnDate"></label>
-          <label class="f">กำหนดคืนวันที่<input class="in" type="date" id="lnDue"></label>
-          <label class="f">หน่วยงานผู้ยืม<input class="in" id="lnFrom" placeholder="เช่น หอผู้ป่วย 5A / OPD ศัลยกรรม"></label>
-          <label class="f">หน่วยงานผู้ให้ยืม <span class="small muted">🔒</span><input class="in" id="lnTo" value="OPD MED1" readonly tabindex="-1" title="ล็อกไว้เป็น OPD MED1" style="background:#eef2f8;color:#2f4b7c;font-weight:600;cursor:not-allowed"></label>
+          <label class="f"><span>หน่วยงานผู้ยืม <b class="req">*</b></span><input class="in" id="lnFrom" placeholder="เช่น หอผู้ป่วย 5A / OPD ศัลยกรรม"></label>
+          <label class="f"><span>โทร (เบอร์หน่วยงาน) <b class="req">*</b></span><input class="in" id="lnTel" inputmode="tel" placeholder="เบอร์ภายในของหน่วยงานผู้ยืม"></label>
+          <label class="f"><span>กำหนดคืนวันที่ <b class="req">*</b></span><input class="in" type="date" id="lnDue"></label>
+          <label class="f">หมายเหตุ<input class="in" id="lnNote" placeholder="เช่น ใช้กับผู้ป่วย / สภาพของก่อนยืม"></label>
         </div>
       </div>
       <div class="loan-sec">
-        <h3 style="display:flex;align-items:center;gap:8px">รายการที่ขอยืม<span class="grow"></span><button type="button" class="btn pink sm" id="lnScan">📷 สแกนสินค้า</button></h3>
+        <h3 style="display:flex;align-items:center;gap:8px">รายการที่ขอยืม <b class="req">*</b><span class="small muted" style="font-weight:400">(ใส่จำนวนทุกรายการ)</span><span class="grow"></span><button type="button" class="btn pink sm" id="lnScan">📷 สแกนสินค้า</button></h3>
         <div class="loan-items" id="lnItems"></div>
         <button class="btn ghost sm" id="lnAdd" style="margin-top:8px">➕ เพิ่มรายการ</button>
       </div>
       <div class="loan-sec">
         <h3>ผู้เกี่ยวข้อง</h3>
         <div class="loan-grid">
-          <label class="f">ผู้ขอยืม<input class="in" id="lnReq"></label>
+          <label class="f"><span>ผู้ขอยืม <b class="req">*</b></span><input class="in" id="lnReq"></label>
           <label class="f">ผู้อนุมัติให้ยืม<input class="in" id="lnGive" placeholder="ชื่อ–สกุล ผู้อนุมัติ"></label>
-          <label class="f">เบอร์โทรติดต่อ (เบอร์หน่วยงาน)<input class="in" id="lnTel" inputmode="tel" placeholder="เบอร์ภายในของหน่วยงานผู้ยืม"></label>
-          <label class="f full">หมายเหตุ<input class="in" id="lnNote" placeholder="เช่น ใช้กับผู้ป่วย / สภาพของก่อนยืม"></label>
         </div>
       </div>
-      <div class="row" style="margin-top:14px;justify-content:space-between">
+      <p class="small muted" style="margin:10px 2px 0"><b class="req">*</b> = จำเป็นต้องกรอก</p>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
         <div class="row"><button class="btn ghost" id="lnBlank">🖨️ พิมพ์ฟอร์มเปล่า</button></div>
         <div class="row"><button class="btn ghost" id="lnReset">ล้างฟอร์ม</button><button class="btn pink big" id="lnSave">💾 บันทึก & พิมพ์ใบยืม</button></div>
       </div>
@@ -2236,6 +2239,7 @@ const work = document.createElement('canvas'), wctx = work.getContext('2d', {wil
 
 function openScan(code, type = 'out'){
   $('#mScan').classList.add('open');
+  try { $('#btnTestScan').classList.toggle('hidden', !adminUnlocked()); } catch (e) {}
   txType = type; setTxType(type);
   $('#txBy').value = S.settings.requester || ''; $('#txDept').value = S.settings.dept || ''; $('#txNote').value = '';
   if (code) { pickItem(code, false); setMode('type', true); }
@@ -2512,7 +2516,7 @@ function renderCompare(){
     const max = Math.max(1, ...A.qty, ...B.qty), u = it => esc(baseUnit((it && it.unit) || ''));
     const side = (cls, lb, it, o) => `<div class="cmp-it ${cls}" title="${esc(it ? it.name : '')} · เบิก ${o.n[5]} ครั้ง · รวม 6 เดือน ${o.qty.reduce((x, v) => x + v, 0)} ${u(it)}"><div class="lb">${esc(lb).split(' ').map(w => `<span style="white-space:nowrap">${w}</span>`).join(' ')}</div>
       <div class="big">${o.qty[5].toLocaleString('th-TH')} <span class="sm">${u(it)}</span></div><div class="sm">คงเหลือ ${it ? it.qty : 0} ${u(it)}</div></div>`;
-    return `<div class="cmp-card"><div class="cmp-t">${esc(c.title)}</div><div class="small muted" style="margin:-4px 0 8px">เบิกเดือนนี้</div>
+    return `<div class="cmp-card"><div class="cmp-t"><span>${esc(c.la)}</span><span><i>เทียบ</i> ${esc(c.lb)}</span></div><div class="small muted" style="margin:-4px 0 8px">เบิกเดือนนี้</div>
       <div class="cmp-pair">${side('a', c.la, ia, A)}${side('b', c.lb, ib, B)}</div>
       <div class="cmp-ratio" title="สัดส่วนจำนวนที่เบิกเดือนนี้"><i class="a" style="width:${pa}%"></i><i class="b" style="width:${100 - pa}%"></i></div>
       <div class="small muted" style="display:flex;justify-content:space-between"><span>${tot ? pa + '%' : '–'}</span><span>${tot ? 'สัดส่วนที่เบิกเดือนนี้' : 'เดือนนี้ยังไม่มีการเบิก'}</span><span>${tot ? (100 - pa) + '%' : '–'}</span></div>
@@ -2630,17 +2634,18 @@ function exportMonthXlsx(){
   download(`OPD-MED1_เบิกจ่าย_${y + 543}-${String(m + 1).padStart(2, '0')}.xlsx`, buildXlsx({sheet: 'เบิกจ่าย', rows, cols: [6, 17, 9, 13, 40, 18, 8, 9, 18, 14, 26, 12], merges: ['A1:L1'], freezeRow: 4, filter: tx.length ? `A4:L${rows.length}` : null, printTitleRow: 4}));
   toast('ดาวน์โหลดรายงานรายเดือน (Excel) แล้ว');
 }
+const asOfTH = () => { const d = new Date(); return `${d.getDate()} ${CMP_M[d.getMonth()]} ${String(d.getFullYear() + 543).slice(2)}`; };
 /** เฉพาะข้อมูลเปรียบเทียบ (เดือนที่เลือก + ย้อนหลัง 6 เดือน) เป็น Excel */
 function exportCmpXlsx(){
   const m = +$('#dMonth').value, y = +$('#dYear').value, D = cmpData(m, y), months = D[0].months;
-  const head = ['รหัสพัสดุ', 'รายการ', ...months.map(([mm, yy]) => `${CMP_M[mm]} ${String(yy + 543).slice(2)}`), 'รวม 6 เดือน', 'เบิกเดือนนี้ (ครั้ง)', 'สัดส่วนเดือนนี้', 'คงเหลือ', 'หน่วยนับ'];
+  const head = ['รหัสพัสดุ', 'รายการ', ...months.map(([mm, yy]) => `${CMP_M[mm]} ${String(yy + 543).slice(2)}`), 'รวม 6 เดือน', 'เบิกเดือนนี้ (ครั้ง)', 'สัดส่วนเดือนนี้', `คงเหลือ ณ ${asOfTH()}`, 'หน่วยนับ'];
   const rows = [[{v: `เปรียบเทียบการเบิกวัสดุ เดือน${TH_MONTH_FULL[m]} พ.ศ. ${y + 543} (ย้อนหลัง 6 เดือน) — คลังวัสดุสำนักงาน OPD MED1`, s: 1}],
     [{v: `จำนวนที่เบิกออกรายเดือน · พิมพ์ ${fmtDT(Date.now())}`, s: 6}], []];
   D.forEach(({c, A, B, ia, ib}) => {
     const tot = A.qty[5] + B.qty[5], pct = q => tot ? Math.round(q / tot * 100) + '%' : '–';
     rows.push([{v: '▸ ' + c.title, s: 12}]); rows.push(head.map(v => ({v, s: 2})));
-    [[c.la, ia, A, c.a], [c.lb, ib, B, c.b]].forEach(([lb, it, o, code]) => rows.push([{v: code, s: 3}, {v: lb, s: 3}, ...o.qty.map(v => ({v, s: 4})),
-      {v: o.qty.reduce((x, v) => x + v, 0), s: 5}, {v: o.n[5], s: 4}, {v: pct(o.qty[5]), s: 7}, {v: it ? it.qty : 0, s: 4}, {v: baseUnit((it && it.unit) || ''), s: 7}]));
+    [[c.la, ia, A, c.a], [c.lb, ib, B, c.b]].forEach(([lb, it, o, code]) => rows.push([{v: code, s: 3}, {v: lb, s: 3}, ...o.qty.map(v => ({v, s: 7})),
+      {v: o.qty.reduce((x, v) => x + v, 0), s: 7}, {v: o.n[5], s: 7}, {v: pct(o.qty[5]), s: 7}, {v: it ? it.qty : 0, s: 7}, {v: baseUnit((it && it.unit) || ''), s: 7}]));
     rows.push([]);
   });
   download(`OPD-MED1_เปรียบเทียบการเบิก_${y + 543}-${String(m + 1).padStart(2, '0')}.xlsx`, buildXlsx({sheet: 'เปรียบเทียบ', rows, cols: [13, 42, 9, 9, 9, 9, 9, 9, 11, 12, 12, 9, 9], merges: ['A1:M1'], printTitleRow: 0}));
@@ -2653,18 +2658,18 @@ function printCmpReport(){
   const css = `@page{size:A4;margin:14mm 12mm}body{font-family:Sarabun,Prompt,sans-serif;color:#1f2933;font-size:11pt;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2f4b7c;padding-bottom:6px;margin-bottom:10px}
     h1{font-size:16pt;margin:0;color:#2f4b7c}.sub{font-size:10pt;color:#555}h2{font-size:13pt;margin:12px 0 6px;color:#2f4b7c}
-    .pair{page-break-inside:avoid;border:1px solid #c9d2de;border-radius:6px;padding:8px 12px;margin-bottom:10px}
+    .pair{page-break-inside:avoid;border:1px solid #c9d2de;border-radius:6px;padding:10px 12px;margin-bottom:12px}
     .bx{display:grid;grid-template-columns:1fr 1fr;gap:10px}.bx>div{border-radius:6px;padding:8px 10px;text-align:center}.bx .a{background:#eef3fb;border-top:4px solid #2f4b7c}.bx .b{background:#fdf0f4;border-top:4px solid #e07ba0}
     .bx .nm{font-weight:700;font-size:11pt}.bx .v{font-size:20pt;font-weight:700;line-height:1.2}.bx .s{font-size:9.5pt;color:#555}
     .ratio{display:flex;height:10px;border-radius:6px;overflow:hidden;margin:10px 0 3px;background:#eef0f4}.ratio i{display:block}
     .rl{display:flex;justify-content:space-between;font-size:9.5pt;color:#555}
-    .ch{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:21mm;margin:12px 0 3px;border-bottom:1px solid #8a96a3}
-    .ch>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.bars{display:flex;gap:3px;align-items:flex-end;height:15mm}
-    .bars i{display:block;width:5mm;border-radius:2px 2px 0 0;min-height:1px;position:relative}.bars i span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:8pt;font-style:normal;color:#333}
+    .ch{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;align-items:end;height:30mm;margin:14px 0 4px;border-bottom:1px solid #8a96a3}
+    .ch>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.bars{display:flex;gap:3px;align-items:flex-end;height:23mm}
+    .bars i{display:block;width:6mm;border-radius:2px 2px 0 0;min-height:1px;position:relative}.bars i span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:8pt;font-style:normal;color:#333}
     .ch small{font-size:8.5pt;color:#555;margin-top:2px}.ch .cur small{color:#2f4b7c;font-weight:700}
     .lg{display:flex;gap:14px;justify-content:center;font-size:9pt;color:#555;margin:4px 0 8px}.lg b{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
     table{width:calc(100% - 1.5px);border-collapse:collapse;font-size:9.5pt}th,td{border:1px solid #8a96a3;padding:3px 5px;text-align:left}th{background:#2f4b7c;color:#fff;font-weight:600}
-    td.n,th.n{text-align:right;white-space:nowrap}.sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:10px;text-align:center;font-size:10.5pt;page-break-inside:avoid}.sig div{padding-top:14px}
+    td.n,th.n{text-align:center;white-space:nowrap}thead th{text-align:center!important}table.ct{table-layout:fixed}table.ct td,table.ct th{overflow:hidden}table.ct th{padding:3px 2px;font-size:9pt;white-space:nowrap}table.ct td{padding:3px 4px}table.ct tbody td:first-child{font-size:9pt}tbody td:first-child{white-space:nowrap}.pt{margin:0 0 8px;font-size:12.5pt;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#2f4b7c;color:#fff!important;padding:5px 10px;border-radius:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sig{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:10px;text-align:center;font-size:10.5pt;page-break-inside:avoid}.sig div{padding-top:14px}
     .ft{margin-top:4px;font-size:9pt;color:#777;text-align:right}`;
   const CA = '#2f4b7c', CB = '#e07ba0';
   const body = `<div class="hd"><div style="display:flex;align-items:center;gap:10px"><img src="${CRA_LOGO}" alt="" style="height:16mm"><div><h1>รายงานเปรียบเทียบการเบิกวัสดุ</h1><div class="sub">คลังวัสดุสำนักงาน OPD MED1 · โรงพยาบาลจุฬาภรณ์</div></div></div>
@@ -2673,16 +2678,14 @@ function printCmpReport(){
       const qa = A.qty[5], qb = B.qty[5], tot = qa + qb, pa = tot ? Math.round(qa / tot * 100) : 50, max = Math.max(1, ...A.qty, ...B.qty);
       const u = it => esc(baseUnit((it && it.unit) || '')), sum = o => o.qty.reduce((x, v) => x + v, 0);
       const bx = (cls, lb, it, o) => `<div class="${cls}"><div class="nm">${esc(lb)}</div><div class="s">รหัส ${esc(cls === 'a' ? c.a : c.b)} · เบิกเดือนนี้</div><div class="v">${o.qty[5].toLocaleString('th-TH')} <span style="font-size:11pt">${u(it)}</span></div><div class="s">${o.n[5]} ครั้ง · รวม 6 เดือน ${sum(o)} ${u(it)} · คงเหลือ ${it ? it.qty : 0} ${u(it)}</div></div>`;
-      return `<div class="pair"><h2 style="margin-top:0">${esc(c.title)}</h2>
+      return `<div class="pair"><h2 class="pt">${esc(c.title)}</h2>
         <div class="bx">${bx('a', c.la, ia, A)}${bx('b', c.lb, ib, B)}</div>
         <div class="ratio"><i style="width:${pa}%;background:${CA}"></i><i style="width:${100 - pa}%;background:${CB}"></i></div>
         <div class="rl"><span>${tot ? pa + '%' : '–'}</span><span>${tot ? 'สัดส่วนที่เบิกเดือนนี้' : 'เดือนนี้ยังไม่มีการเบิก'}</span><span>${tot ? (100 - pa) + '%' : '–'}</span></div>
         <div class="ch">${mh.map((h, i) => `<div class="${i === 5 ? 'cur' : ''}"><div class="bars"><i style="height:${A.qty[i] / max * 100}%;background:${CA}"><span>${A.qty[i] || ''}</span></i><i style="height:${B.qty[i] / max * 100}%;background:${CB}"><span>${B.qty[i] || ''}</span></i></div><small>${h}</small></div>`).join('')}</div>
         <div class="lg"><span><b style="background:${CA}"></b>${esc(c.la)}</span><span><b style="background:${CB}"></b>${esc(c.lb)}</span></div>
-        <table><thead><tr><th>รายการ</th>${mh.map((h, i) => `<th class="n">${h}${i === 5 ? ' ★' : ''}</th>`).join('')}<th class="n">รวม 6 เดือน</th><th class="n">คงเหลือ</th></tr></thead><tbody>
+        <table class="ct"><colgroup><col style="width:35.4%">${mh.map(() => '<col style="width:7.6%">').join('')}<col style="width:10.4%"><col style="width:8.6%"></colgroup><thead><tr><th>รายการ</th>${mh.map((h, i) => `<th class="n">${h}${i === 5 ? '<span style="font-size:7pt">★</span>' : ''}</th>`).join('')}<th class="n">รวม 6 เดือน</th><th class="n" style="line-height:1.15">คงเหลือ<br><span style="font-size:7.5pt;font-weight:400">ณ ${asOfTH()}</span></th></tr></thead><tbody>
         ${[[c.la, ia, A], [c.lb, ib, B]].map(([lb, it, o]) => `<tr><td><b>${esc(lb)}</b></td>${o.qty.map(v => `<td class="n">${v}</td>`).join('')}<td class="n"><b>${sum(o)}</b></td><td class="n">${it ? it.qty : 0} ${u(it)}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}
-    <div class="sig"><div>ลงชื่อ ......................................................... ผู้จัดทำ<br>( ......................................................... )<br>วันที่ ........ / ........ / ........</div>
-      <div>ลงชื่อ ......................................................... ผู้ตรวจสอบ<br>( ......................................................... )<br>วันที่ ........ / ........ / ........</div></div>
     <div class="ft">★ = เดือนที่เลือก · ระบบคลังวัสดุสำนักงาน OPD MED1</div>`;
   openPrintWin(`เปรียบเทียบการเบิก ${TH_MONTH_FULL[m]} ${y + 543}`, css, body, {delay: 800, paperW: '186mm', paperPad: '12mm'});
 }
@@ -2764,7 +2767,7 @@ function printMonthReport(){
     <div><h2>สรุปการเบิกตามหมวดหมู่</h2>${T(['หมวดหมู่','<span class="n">ครั้ง</span>','<span class="n">จำนวน</span>'],
       Object.entries(cat).sort((a, b) => b[1].qty - a[1].qty).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="n">${v.n}</td><td class="n">${v.qty}</td></tr>`).join(''))}</div></div>
     <h2>เปรียบเทียบการเบิก (เดือนนี้ และย้อนหลัง 6 เดือน)</h2>${(() => { const D = cmpData(m, y); const mh = D[0].months.map(([mm, yy]) => CMP_M[mm] + ' ' + String(yy + 543).slice(2));
-      return T(['รายการ', ...mh.map((h, i) => `<span class="n">${h}${i === 5 ? ' ★' : ''}</span>`), '<span class="n">รวม 6 เดือน</span>', '<span class="n">คงเหลือ</span>'],
+      return T(['รายการ', ...mh.map((h, i) => `<span class="n">${h}${i === 5 ? ' ★' : ''}</span>`), '<span class="n">รวม 6 เดือน</span>', `<span class="n">คงเหลือ ณ ${asOfTH()}</span>`],
         D.map(({c, A, B, ia, ib}) => [[c.la, ia, A], [c.lb, ib, B]].map(([lb, it, o], k) => `<tr${k === 0 ? ' style="border-top:2px solid #2f4b7c"' : ''}><td><b>${esc(lb)}</b></td>${o.qty.map(v => `<td class="n">${v}</td>`).join('')}<td class="n"><b>${o.qty.reduce((x, v) => x + v, 0)}</b></td><td class="n">${it ? it.qty : 0}</td></tr>`).join('')).join('')); })()}
     <h2>รายการที่ต้องสั่งเพิ่ม (คงเหลือ ≤ จุดสั่งซื้อ ณ วันที่พิมพ์)</h2>${T(['รหัสพัสดุ','รายการ','หน่วยนับ','<span class="n">คงเหลือ</span>','<span class="n">จุดสั่งซื้อ</span>','สถานะ'],
       low.slice(0, 40).map(i => `<tr><td>${i.code}</td><td>${esc(i.name)}</td><td>${esc(i.unit)}</td><td class="n">${i.qty}</td><td class="n">${i.min}</td><td class="${statusOf(i) === 'out' ? 'out' : ''}">${STATUS_TXT[statusOf(i)]}</td></tr>`).join(''))}
@@ -2785,13 +2788,14 @@ function exportStockCSV(){
 /* =========================================================
    QR GALLERY / PRINT
    ========================================================= */
-function qrList(){ const c = $('#qrCat').value; return searchItems($('#qrQ').value).filter(i => !c || i.cat === c).sort((a, b) => a.page - b.page); }
+const inStockFirst = (a, b) => (a.qty <= 0) - (b.qty <= 0);   // มีของอยู่บนเสมอ ของหมดไว้ล่างสุด (เหมือนหน้าสต็อก)
+function qrList(){ const c = $('#qrCat').value; return searchItems($('#qrQ').value).filter(i => !c || i.cat === c).sort((a, b) => a.page - b.page).sort(inStockFirst); }
 const QR_SEL = {on: false, set: new Set()};
 function renderQRGallery(){
   const list = qrList();
   $('#qrCount').textContent = `${list.length} รายการ — คลิกที่ QR เพื่อดาวน์โหลด PNG / พิมพ์ป้ายรายชิ้น`;
   $('#qrGrid').classList.toggle('qr-sel', QR_SEL.on); $('#qrSelN').textContent = QR_SEL.set.size;
-  $('#qrGrid').innerHTML = list.map(it => `<div class="qr-card${QR_SEL.set.has(it.code) ? ' on' : ''}" data-qr="${it.code}"><span class="qr-ck">✓</span>${QR.svg(it.code)}<div class="code">${it.code.slice(0, -3)}<b>${it.code.slice(-3)}</b></div><div class="qr-it">${imgOf(it.code) ? `<img class="qr-th" src="${imgOf(it.code)}" alt="" loading="lazy">` : ''}<div class="nm"><span translate="no">${esc(it.name)}</span></div></div></div>`).join('');
+  $('#qrGrid').innerHTML = list.map(it => `<div class="qr-card${QR_SEL.set.has(it.code) ? ' on' : ''}${it.qty <= 0 ? ' qr-out' : ''}" data-qr="${it.code}"><span class="qr-ck">✓</span>${it.qty <= 0 ? '<span class="qr-outtag">หมด</span>' : ''}${QR.svg(it.code)}<div class="code">${it.code.slice(0, -3)}<b>${it.code.slice(-3)}</b></div><div class="qr-it">${imgOf(it.code) ? `<img class="qr-th" src="${imgOf(it.code)}" alt="" loading="lazy">` : ''}<div class="nm"><span translate="no">${esc(it.name)}</span></div></div></div>`).join('');
 }
 let qrCode = null;
 function openQR(code){
@@ -3503,7 +3507,7 @@ function wire(){
   $('#qrSelAll').addEventListener('click', () => { qrList().forEach(i => QR_SEL.set.add(i.code)); renderQRGallery(); });
   $('#qrSelNone').addEventListener('click', () => { QR_SEL.set.clear(); renderQRGallery(); });
   $('#qrSelPrint').addEventListener('click', () => {
-    const list = S.items.filter(i => QR_SEL.set.has(i.code)).sort((a, b) => a.page - b.page || a.code.localeCompare(b.code));
+    const list = S.items.filter(i => QR_SEL.set.has(i.code)).sort((a, b) => a.page - b.page || a.code.localeCompare(b.code)).sort(inStockFirst);
     if (!list.length) return toast('ยังไม่ได้เลือกรายการ — แตะที่ QR เพื่อเลือก', 'warn');
     printHTML(`ป้าย QR ที่เลือก ${list.length} รายการ`, `<div style="font-size:10pt;color:#555;margin:0 0 2mm">ทั้งหมด ${list.length} รายการ</div><div class="lbls">${list.map(it => labelHTML(it)).join('')}</div>`);
   });
@@ -3651,7 +3655,7 @@ function lnReset(){
   $('#lnDue').value = due.toISOString().slice(0, 10);
   ['lnFrom','lnReq','lnGive','lnTel','lnNote'].forEach(k => $('#' + k).value = '');
   $('#lnTo').value = 'OPD MED1'; if ($('#lnGive')) $('#lnGive').value = '';
-  $('#lnItems').innerHTML = ''; for (let i = 0; i < 4; i++) lnRow();
+  $('#lnItems').innerHTML = ''; for (let i = 0; i < 5; i++) lnRow();
 }
 function openLoan(tab = 'new'){
   if (!$('#lnItems').children.length) lnReset();
@@ -3672,19 +3676,19 @@ function renderLoans(){
       <div class="lh"><span class="lno">${esc(L.no)}</span><span class="lst">${L.ret ? 'คืนแล้ว ' + thDate(L.ret.date) : loanLate(L) ? 'เกินกำหนดคืน' : 'ยืมอยู่'}</span>
         <span class="lmeta">ยืม ${thDate(L.date)} · กำหนดคืน ${thDate(L.due) || '—'}</span></div>
       <div class="lit">${L.items.map(x => `${esc(x.name)} × ${x.qty || '-'} ${esc(x.unit || '')}`).join(' · ')}</div>
-      <div class="lmeta">ผู้ยืม ${esc(L.req || '—')} (${esc(L.from || '—')}) · ผู้ให้ยืม ${esc(L.to || 'OPD MED1')}${L.give && L.give !== 'OPD MED1' ? ' · ผู้อนุมัติ ' + esc(L.give) : ''}${L.tel ? ' · โทร ' + esc(L.tel) : ''}${L.ret ? ` · ผู้คืน ${esc(L.ret.by || '—')} · ผู้รับคืน ${esc(L.ret.recv || '—')}` : ''}</div>
+      <div class="lmeta">ผู้ยืม ${esc(L.req || '—')} (${esc(L.from || '—')}) ${L.to && L.to !== 'OPD MED1' ? ' · ผู้ให้ยืม ' + esc(L.to) : ''}${L.give && L.give !== 'OPD MED1' ? ' · ผู้อนุมัติ ' + esc(L.give) : ''}${L.tel ? ' · โทร ' + esc(L.tel) : ''}${L.ret ? ` · ผู้คืน ${esc(L.ret.by || '—')} · ผู้รับคืน ${esc(L.ret.recv || '—')}` : ''}</div>
       <div class="lact">
         <button class="btn ghost sm" data-lact="print">🖨️ พิมพ์ใบยืม</button>
         ${L.ret ? '<button class="btn ghost sm" data-lact="unret">↩️ ยกเลิกการคืน</button>' : '<button class="btn mint sm" data-lact="ret">✅ บันทึกการคืน</button>'}
         <button class="btn ghost sm" data-lact="del">🗑️ ลบ</button>
       </div>
       ${L.ret ? '' : `<div class="loan-ret">
-        <label class="f">วันที่คืน<input class="in r-date" type="date" value="${isoToday()}"></label>
+        <label class="f"><span>วันที่คืน <b class="req">*</b></span><input class="in r-date" type="date" value="${isoToday()}"></label>
         <label class="f">เวลา<input class="in r-time" type="time" value="${new Date().toTimeString().slice(0, 5)}"></label>
-        <label class="f">ผู้คืน<input class="in r-by" value="${esc(L.req || '')}"></label>
-        <label class="f">ผู้รับคืน<input class="in r-recv" value="" placeholder="ชื่อ–สกุล ผู้รับคืน"></label>
+        <label class="f" style="grid-column:1/-1">สภาพของที่คืน<input class="in r-cond" placeholder="เช่น ครบ สภาพดี"></label>
+        <label class="f"><span>ผู้คืน <b class="req">*</b></span><input class="in r-by" value="${esc(L.req || '')}"></label>
+        <label class="f"><span>ผู้รับคืน <b class="req">*</b></span><input class="in r-recv" value="" placeholder="ชื่อ–สกุล ผู้รับคืน"></label>
         <input type="hidden" class="r-unit" value="OPD MED1">
-        <label class="f">สภาพของที่คืน<input class="in r-cond" placeholder="เช่น ครบ สภาพดี"></label>
         <div class="row" style="grid-column:1/-1;justify-content:flex-end"><button class="btn pink sm" data-lact="retok">💾 ยืนยันการคืน</button></div>
       </div>`}
     </div>`;
@@ -3697,50 +3701,70 @@ function loanCollect(){
   return {date: $('#lnDate').value, due: $('#lnDue').value, to: 'OPD MED1', from: $('#lnFrom').value.trim(), items,
     req: $('#lnReq').value.trim(), give: $('#lnGive').value.trim(), tel: $('#lnTel').value.trim(), note: $('#lnNote').value.trim()};
 }
+function needField(el, msg){
+  toast(msg, 'err'); if (!el) return false;
+  el.classList.add('err'); try { el.scrollIntoView({behavior: 'smooth', block: 'center'}); } catch (e) {} setTimeout(() => { try { el.focus(); } catch (e) {} }, 250);
+  el.addEventListener('input', () => el.classList.remove('err'), {once: true}); el.addEventListener('change', () => el.classList.remove('err'), {once: true});
+  return false;
+}
 function loanSave(){
   const L = loanCollect();
-  if (!L.items.length) return toast('กรุณากรอกรายการที่ขอยืมอย่างน้อย 1 รายการ', 'err');
-  if (!L.from) return toast('กรุณากรอกหน่วยงานผู้ยืม', 'err');
-  if (!L.req) return toast('กรุณากรอกชื่อผู้ขอยืม', 'err');
-  if (L.due && L.date && L.due < L.date) return toast('กำหนดคืนต้องไม่ก่อนวันที่ยืม', 'err');
+  $$('#mLoan .in.err').forEach(x => x.classList.remove('err'));
+  if (!L.from) return needField($('#lnFrom'), 'กรุณากรอกหน่วยงานผู้ยืม');
+  if (!L.tel) return needField($('#lnTel'), 'กรุณากรอกเบอร์โทรของหน่วยงานผู้ยืม');
+  if (!L.due) return needField($('#lnDue'), 'กรุณาเลือกกำหนดคืนวันที่');
+  if (L.date && L.due < L.date) return needField($('#lnDue'), 'กำหนดคืนต้องไม่ก่อนวันที่ยืม');
+  if (!L.items.length) return needField($('#lnItems .loan-row .nm'), 'กรุณากรอกรายการที่ขอยืมอย่างน้อย 1 รายการ');
+  const noQty = $$('#lnItems .loan-row').find(r => r.querySelector('.nm').value.trim() && !(+r.querySelector('.qt').value > 0));
+  if (noQty) return needField(noQty.querySelector('.qt'), 'กรุณาใส่จำนวนของทุกรายการที่ขอยืม');
+  if (!L.req) return needField($('#lnReq'), 'กรุณากรอกชื่อผู้ขอยืม');
   Object.assign(L, {id: 'ln' + Date.now(), no: loanNo(), ts: Date.now(), ret: null});
   S.loans.push(L); save(); toast(`💾 บันทึกใบยืม ${L.no} แล้ว`);
   printLoan(L); lnReset(); loanTab('open');
 }
 function printLoan(L){
-  const blank = !L, D = '.....................................................';
-  const v = (x, w = D) => x ? `<u>&nbsp;${esc(x)}&nbsp;</u>` : `<span class="dot">${w}</span>`;
-  const rows = blank ? [{}, {}, {}, {}, {}] : L.items.concat(L.items.length < 4 ? Array(4 - L.items.length).fill({}) : []);
-  const slip = (part) => `<section class="slip">
+  const blank = !L, R = (!blank && L.ret) || null;
+  const fd = (lb, val, cls = '') => `<div class="fd ${cls}"><span class="lb">${lb}</span><span class="vl">${val ? esc(val) : ''}</span></div>`;
+  const rows = blank ? [{}, {}, {}, {}, {}] : L.items.concat(L.items.length < 5 ? Array(5 - L.items.length).fill({}) : []);
+  const sig = (role, name, unit) => `<div class="sg">
+      <span class="k">ลงชื่อ</span><span class="ln">${name ? esc(name) : ''}</span>
+      <span class="k">(</span><span class="ln pr">${name ? esc(name) : ''}</span>
+      <span></span><span class="rl">${role}</span>
+      <span class="k">หน่วยงาน</span><span class="ln">${unit ? esc(unit) : ''}</span></div>`;
+  const from = blank ? '' : L.from;
+  const html = `<section class="slip">
     <div class="hd"><div class="brand"><img class="logo" src="${CRA_LOGO}" alt=""><div><h1>ใบยืม – คืน</h1><div class="sub2">คลังวัสดุสำนักงาน OPD MED1</div></div></div>
-      <div class="no">เลขที่ ${blank ? '..............' : esc(L.no)}</div></div>
-    <p style="display:flex;justify-content:space-between;gap:10px"><span>หน่วยงานผู้ให้ยืม <b class="lock">OPD MED1</b></span><span>วันที่ ${v(blank ? '' : thDate(L.date), '.............................')}</span></p>
-    <p>หน่วยงานผู้ยืม ${v(blank ? '' : L.from, '..............................................')} &nbsp; โทร (เบอร์หน่วยงาน) ${v(blank ? '' : L.tel, '....................')}</p>
-    <p>ขอยืมวัสดุ / อุปกรณ์ ดังนี้</p>
-    <table><thead><tr><th style="width:8%">ลำดับ</th><th>รายการ</th><th style="width:16%">จำนวน</th><th style="width:16%">หน่วย</th></tr></thead>
-      <tbody>${rows.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${esc(x.name || '')}</td><td class="c">${x.name ? x.qty || '' : ''}</td><td class="c">${esc(x.unit || '')}</td></tr>`).join('')}</tbody></table>
-    <p>โดยมีกำหนดคืนวันที่ ${v(blank ? '' : thDate(L.due), '.............................................')}${!blank && L.note ? ` &nbsp; หมายเหตุ: ${esc(L.note)}` : ''}</p>
-    <div class="sig3">
-      <div>ลงชื่อ ${blank || !L.req ? '..................................' : `<u>&nbsp;${esc(L.req)}&nbsp;</u>`}<br>( ${blank || !L.req ? '.......................................' : esc(L.req)} )<br><b>ผู้ขอยืม</b> · หน่วยงาน ${blank ? '..........................' : esc(L.from)}</div>
-      <div>ลงชื่อ ${blank || !L.give ? '..................................' : `<u>&nbsp;${esc(L.give)}&nbsp;</u>`}<br>( ${blank || !L.give ? '.......................................' : esc(L.give)} )<br><b>ผู้อนุมัติให้ยืม</b> · หน่วยงาน OPD MED1</div>
+      <div class="no">เลขที่ <span class="ln">${blank ? '' : esc(L.no)}</span></div></div>
+    <div class="grid">
+      ${fd('หน่วยงานผู้ให้ยืม', 'OPD MED1')}${fd('วันที่ยืม', blank ? '' : thDate(L.date))}
+      ${fd('หน่วยงานผู้ยืม', from)}${fd('โทร (เบอร์หน่วยงาน)', blank ? '' : L.tel)}
+      ${fd('กำหนดคืนวันที่', blank ? '' : thDate(L.due))}${fd('หมายเหตุ', blank ? '' : L.note)}
     </div>
-    <div class="ret"><b>ส่วนการคืน</b>
-      <p>วันที่รับของคืน ${v(!blank && L.ret ? thDate(L.ret.date) : '', '.................................')} เวลา ${v(!blank && L.ret ? L.ret.time : '', '...............')} น. &nbsp; สภาพ ${v(!blank && L.ret ? L.ret.cond : '', '..............................')}</p>
-      <div class="sig2">
-        <div>${(() => { const n = blank ? '' : (L.ret && L.ret.by) || L.req || ''; return n ? `ลงชื่อ <u>&nbsp;${esc(n)}&nbsp;</u><br>( ${esc(n)} )` : 'ลงชื่อ ..................................<br>( ....................................... )'; })()}<br><b>ผู้คืน</b> · หน่วยงาน ${blank ? '..........................' : esc(L.from)}</div>
-        <div>${(() => { const n = !blank && L.ret && L.ret.recv && L.ret.recv !== 'OPD MED1' ? L.ret.recv : ''; return n ? `ลงชื่อ <u>&nbsp;${esc(n)}&nbsp;</u><br>( ${esc(n)} )` : 'ลงชื่อ ..................................<br>( ....................................... )'; })()}<br><b>ผู้รับคืน</b> · หน่วยงาน OPD MED1</div>
-      </div></div>
+    <div class="sec">รายการที่ขอยืม</div>
+    <table><thead><tr><th style="width:9%">ลำดับ</th><th>รายการ</th><th style="width:15%">จำนวน</th><th style="width:15%">หน่วย</th></tr></thead>
+      <tbody>${rows.map((x, i) => `<tr><td class="c">${i + 1}</td><td>${esc(x.name || '')}</td><td class="c">${x.name ? x.qty || '' : ''}</td><td class="c">${esc(x.unit || '')}</td></tr>`).join('')}</tbody></table>
+    <div class="sigs">${sig('ผู้ขอยืม', blank ? '' : L.req, from)}${sig('ผู้อนุมัติให้ยืม', blank ? '' : L.give, 'OPD MED1')}</div>
+    <div class="sec ret">ส่วนการคืน</div>
+    <div class="grid g3">
+      ${fd('วันที่คืน', R ? thDate(R.date) : '')}${fd('เวลา', R && R.time ? R.time + ' น.' : '')}${fd('สภาพของ', R ? R.cond : '')}
+    </div>
+    <div class="sigs">${sig('ผู้คืน', blank ? '' : ((R && R.by) || ''), from)}${sig('ผู้รับคืน', R && R.recv && R.recv !== 'OPD MED1' ? R.recv : '', 'OPD MED1')}</div>
   </section>`;
-  const css = `@page{size:A4;margin:7mm 11mm}body{font-family:Sarabun,Prompt,sans-serif;color:#111;font-size:12pt;margin:0}
-    .slip{min-height:128mm;box-sizing:border-box;border:1.5px solid #2f4b7c;border-radius:6px;padding:5mm 7mm;display:flex;flex-direction:column}
-    .cut{border-top:1.5px dashed #888;margin:3mm 0 2mm;position:relative;text-align:center;font-size:8.5pt;color:#888}.cut span{background:#fff;position:relative;top:-8px;padding:0 6px}
-    .brand{display:flex;align-items:center;gap:8px}.logo{height:16mm;width:auto;object-fit:contain}.hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2f4b7c;padding-bottom:4px;margin-bottom:5px}
-    h1{font-size:16pt;margin:0;color:#2f4b7c}.sub{font-size:9.5pt;color:#444}.no{text-align:right;font-weight:700;font-size:12pt}.part{display:inline-block;border:1.8px solid #2f4b7c;color:#2f4b7c;border-radius:5px;padding:1px 12px;font-size:12pt;font-weight:700;margin-bottom:3px}.sub2{font-size:13.5pt;font-weight:700;color:#2f4b7c}
-    p{margin:2px 0}u{text-decoration:none;border-bottom:1px dotted #333;font-weight:600}.dot{color:#666}.lock{color:#2f4b7c;font-size:13pt}
-    table{width:100%;border-collapse:collapse;margin:3px 0;font-size:12pt}th,td{border:1px solid #8a96a3;padding:1px 6px;height:18px}th{background:#2f4b7c;color:#fff;font-weight:600}tbody tr:nth-child(even) td{background:#f3f6fb}.c{text-align:center}
-    .sig3{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;font-size:11pt;margin-top:auto;padding-top:2.5mm;line-height:1.35}
-    .ret{border-top:1px solid #9aa6b5;margin-top:5px;padding-top:3px;font-size:12pt}.sig2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;font-size:11pt;padding-top:2.5mm;line-height:1.35}`;
-  const html = slip();
+  const css = `@page{size:A4;margin:8mm 11mm}body{font-family:Sarabun,Prompt,sans-serif;color:#111;font-size:12pt;margin:0;line-height:1.45}
+    .slip{box-sizing:border-box;border:1.5px solid #2f4b7c;border-radius:6px;padding:5mm 7mm}
+    .brand{display:flex;align-items:center;gap:8px}.logo{height:16mm;width:auto;object-fit:contain}
+    .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2f4b7c;padding-bottom:4px;margin-bottom:8px}
+    h1{font-size:16pt;margin:0;color:#2f4b7c;line-height:1.2}.sub2{font-size:13pt;font-weight:700;color:#2f4b7c}
+    .no{font-weight:700;font-size:12pt;display:flex;gap:6px;align-items:baseline}.no .ln{min-width:34mm}
+    .ln{display:inline-block;border-bottom:1px dotted #333;min-height:1.3em;font-weight:600;text-align:center;padding:0 4px;box-sizing:border-box}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 18px;margin-bottom:6px}.grid.g3{grid-template-columns:1fr 1fr 1fr}
+    .fd{display:flex;align-items:baseline;gap:6px;min-width:0}.fd .lb{white-space:nowrap}
+    .fd .vl{flex:1;min-width:0;border-bottom:1px dotted #333;min-height:1.35em;font-weight:600;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sec{font-weight:700;color:#2f4b7c;margin:6px 0 3px;font-size:12pt}.sec.ret{border-top:1px solid #9aa6b5;padding-top:6px;margin-top:8px}
+    table{width:100%;border-collapse:collapse;font-size:12pt}th,td{border:1px solid #8a96a3;padding:1px 6px;height:19px}
+    th{background:#2f4b7c;color:#fff;font-weight:600;text-align:center}tbody tr:nth-child(even) td{background:#f3f6fb}.c{text-align:center}
+    .sigs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px;text-align:center;font-size:11.5pt;line-height:1.55}
+    .sg{display:inline-grid;grid-template-columns:18mm 56mm;column-gap:6px;row-gap:3px;align-items:end;text-align:center}.sg .k{text-align:right;white-space:nowrap}.sg .ln{width:100%;display:block}.sg .pr{position:relative}.sg .pr::after{content:')';position:absolute;right:-8px;bottom:0;font-weight:400}.sg .rl{font-weight:700}`;
   openPrintWin(`ใบยืม ${blank ? '(ฟอร์มเปล่า)' : L.no}`, css, html, {delay: 600, paperW: '188mm', paperPad: '9mm'});
 }
 (function initLoan(){
@@ -3760,7 +3784,10 @@ function printLoan(L){
     else if (a === 'ret') c.querySelector('.loan-ret').classList.toggle('open');
     else if (a === 'retok') {
       const q = k => c.querySelector('.r-' + k).value.trim();
-      if (!q('recv')) return toast('กรุณากรอกชื่อผู้รับคืน', 'err');
+      const fe = k => c.querySelector('.r-' + k);
+      if (!q('date')) return needField(fe('date'), 'กรุณาเลือกวันที่คืน');
+      if (!q('by')) return needField(fe('by'), 'กรุณากรอกชื่อผู้คืน');
+      if (!q('recv')) return needField(fe('recv'), 'กรุณากรอกชื่อผู้รับคืน');
       L.ret = {ts: Date.now(), date: q('date') || isoToday(), time: q('time'), by: q('by'), recv: q('recv'), unit: q('unit'), cond: q('cond')};
       save(); toast(`✅ บันทึกการคืน ${L.no} แล้ว`); renderLoans();
     } else if (a === 'unret') { if (!confirm(`ยกเลิกการคืนของใบยืม ${L.no}?`)) return; L.ret = null; save(); renderLoans(); }
@@ -3773,7 +3800,7 @@ let loanScan = false, loanScanCount = 0;
 function startLoanScan(){
   loanScan = true; loanScanCount = 0; $('#loanScanN').textContent = '';
   $('#mLoan').classList.remove('open');
-  $('#mScan').classList.add('open'); unpick(); $('#loanScanBar').classList.remove('hidden'); $('#scanTitle').textContent = '📝 สแกนสินค้าเข้าใบยืม';
+  $('#mScan').classList.add('open'); try { $('#btnTestScan').classList.toggle('hidden', !adminUnlocked()); } catch (e) {} unpick(); $('#loanScanBar').classList.remove('hidden'); $('#scanTitle').textContent = '📝 สแกนสินค้าเข้าใบยืม';
   setMode(isMobile() ? 'live' : 'type');
   setStatus('📷 สแกน QR / บาร์โค้ด หรือพิมพ์ค้นหา เพื่อเพิ่มรายการลงใบยืม');
 }
