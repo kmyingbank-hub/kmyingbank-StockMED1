@@ -289,6 +289,7 @@ label.f>.in{color:var(--text);font-size:15px}
 .qty-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .qty-row input{width:90px;text-align:center;font-size:20px;font-family:Prompt;font-weight:600}
 .qty-row .btn{padding:8px 12px}
+.qty-box{position:relative;width:90px;flex:none}.qty-box input{width:100%;padding-bottom:18px}.qty-unit{position:absolute;left:4px;right:4px;bottom:6px;text-align:center;font-size:12px;line-height:1.2;color:var(--muted,#6b7280);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .form-grid .in,.f .in{min-width:0;max-width:100%;box-sizing:border-box}
 @media(max-width:560px){.form-grid{grid-template-columns:1fr}}
@@ -363,6 +364,7 @@ nav.bottom .fab .i .ct{width:34px;height:34px}
 .dseg{max-width:720px}@media(max-width:600px){.dseg button{font-size:13px;padding:8px 1px}}
 .st-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}.st-k>div{background:#f6f8fc;border:1.5px solid var(--line);border-radius:14px;padding:8px 6px;text-align:center;font-size:13px;color:#5a6676;line-height:1.3}.st-k b{display:block;font-size:22px;color:#1f2933;font-family:Prompt,sans-serif}.st-k .bad b{color:#c0392b}.st-k .good b{color:#1e6b4f}
 .st-t{width:100%;border-collapse:collapse;font-size:14px}.st-t th,.st-t td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}.st-t th{color:#5a6676;font-weight:600;background:#f6f8fc}.st-t td.l{text-align:left}.st-t th,.st-t td:not(.l){white-space:nowrap}
+.sv-bar{height:6px;border-radius:4px;background:#e6eaf0;margin-top:4px;overflow:hidden}.sv-bar i{display:block;height:100%;background:#2f4b7c;border-radius:4px}.sv-c{margin:0;padding:0;list-style:none}.sv-c li{padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;margin-top:6px;font-size:14px;background:#fff}.sv-c .tg{font-size:11px;color:#5a6676;background:#f6f8fc;border-radius:8px;padding:1px 6px;margin-right:6px}
 .st-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:760px){.st-two{grid-template-columns:1fr}.st-k{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.dseg button{font-size:14px;padding:8px 2px}}
 table.t{width:100%;border-collapse:collapse;font-size:14px}
@@ -665,6 +667,7 @@ header.top{border-bottom:3px solid #fff!important;box-shadow:0 0 0 1px rgba(47,7
     <div data-dp="stat">
       <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">🚫 ของขาด (ของหมดคลัง) เดือนที่เลือก</h3><p class="small muted" style="margin:0 0 10px">นับจากประวัติเบิก–รับ: หมดเมื่อเบิกจนเหลือ 0 จนถึงวันที่รับของเข้า</p><div id="stOut"></div></div>
       <div class="panel" style="margin-bottom:14px"><h3 style="margin:0 0 4px">📝 ใบยืม–คืน เดือนที่เลือก</h3><p class="small muted" style="margin:0 0 10px">ค้างคืนและเกินกำหนด นับ ณ วันนี้</p><div id="stLoan"></div></div>
+      <div class="panel" style="margin-bottom:14px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:4px"><h3 style="margin:0;flex:1 1 220px">⭐ ความพึงพอใจของผู้ใช้</h3><button type="button" class="btn ghost sm" id="svRefresh">🔄 อัปเดตผล</button><button type="button" class="btn mint sm" data-survey>📝 ทำแบบประเมิน</button></div><p class="small muted" style="margin:0 0 10px" id="svSub">รวมทุกคำตอบจาก Google Form ไม่แยกตามเดือน</p><div id="stSurvey"><p class="muted small">กำลังโหลดผล…</p></div></div>
     </div>
     <div data-dp="hist">
       <div class="panel"><div class="row" style="margin-bottom:8px"><h3 style="margin:0" class="grow" data-ci="hist">ประวัติรับเข้า–เบิกออก</h3>
@@ -1086,6 +1089,7 @@ function resetAdminPin() {
   <button data-manual="admin">📕 คู่มือผู้ดูแลระบบ</button>
   <button data-video="tutorial-user.mp4">🎬 วิดีโอสอน ผู้ใช้งาน</button>
   <button data-video="tutorial-admin.mp4">🎬 วิดีโอสอน ผู้ดูแล</button>
+  <button data-survey>📝 ประเมินความพึงพอใจ</button>
   <button data-tab="alerts">📧 แจ้งเตือนอีเมล <span class="dot hidden" data-alert-dot></span></button>
   <button data-open-import>📥 นำเข้าใบรับเข้า</button>
   <button data-open-count>📋 ตรวจนับสต็อก</button>
@@ -1136,7 +1140,7 @@ function resetAdminPin() {
       </div>
       <div class="qty-row" style="margin-bottom:10px">
         <button type="button" class="btn ghost" data-q="-1">−</button>
-        <input class="in" id="txQty" type="number" min="1" step="1" value="1" inputmode="numeric">
+        <div class="qty-box"><input class="in" id="txQty" type="number" min="1" step="1" value="1" inputmode="numeric"><span class="qty-unit" id="txUnit"></span></div>
         <button type="button" class="btn mint" data-q="1">+1</button>
         <button type="button" class="btn mint" data-q="2">+2</button>
         <button type="button" class="btn mint" data-q="5">+5</button>
@@ -2366,7 +2370,7 @@ function handleScanText(txt, src){
   if (picked && picked.code === it.code) {
     if (src === 'live' && now - lastScan.t < 1500) return;
     bumpQty(1); beep(); lastScan = {code: it.code, t: now};
-    setStatus(`✅ สแกนซ้ำ ${it.name} → จำนวน ${$('#txQty').value}`, 'ok'); return;
+    setStatus(`✅ สแกนซ้ำ ${it.name} → จำนวน ${$('#txQty').value} ${baseUnit(it.unit)}`, 'ok'); return;
   }
   beep(); lastScan = {code: it.code, t: now};
   pickItem(it.code, true);
@@ -2378,7 +2382,8 @@ function pickItem(code, fromScan){
   picked = it;
   const st = statusOf(it);
   $('#picked').innerHTML = `<div class="p-img">${imgHTML(it)}</div><div class="grow"><div class="code">${it.code.slice(0, -3)}<b>${it.code.slice(-3)}</b> · หน้า ${it.page}</div>
-    <b style="font-family:Prompt"><span translate="no">${esc(it.name)}</span></b><div class="small" style="margin-top:4px"><span class="badge ${st}">คงเหลือ ${it.qty} ${esc(baseUnit(it.unit))}</span> <span class="muted">จุดสั่งซื้อ ${it.min}</span></div></div>`;
+    <b style="font-family:Prompt"><span translate="no">${esc(it.name)}</span></b><div class="small" style="margin-top:4px"><span class="badge ${st}">คงเหลือ ${it.qty} ${esc(baseUnit(it.unit))}</span> <span class="muted">${esc(it.unit)}</span></div></div>`;
+  $('#txUnit').textContent = baseUnit(it.unit);
   if (!fromScan || $('#txForm').classList.contains('hidden')) $('#txQty').value = 1;
   $('#txForm').classList.remove('hidden');
 }
@@ -2415,6 +2420,7 @@ async function testScan(){
 }
 function commitTx(){
   if (!picked) return;
+  if (txType === 'in' && adminHasPin() && !adminUnlocked()) return adminGate('รับของเข้าคลัง', commitTx);
   const qty = parseInt($('#txQty').value, 10), by = $('#txBy').value.trim();
   if (!(qty > 0)) return toast('จำนวนต้องมากกว่า 0', 'err');
   if (!by) { $('#txBy').focus(); return toast('กรุณาระบุชื่อผู้เบิก/ผู้รับ', 'err'); }
@@ -2428,7 +2434,7 @@ function commitTx(){
   S.tx.push(t);
   S.settings.requester = by; S.settings.dept = t.dept;
   save();
-  toast(`${txType === 'out' ? '📤 เบิก' : '📥 รับเข้า'} ${it.name} × ${qty} สำเร็จ (คงเหลือ ${it.qty})${txType === 'out' && it.soldOut ? ' — ของหมดแล้ว ปิดการเบิกอัตโนมัติ ⛔' : ''}`);
+  toast(`${txType === 'out' ? '📤 เบิก' : '📥 รับเข้า'} ${it.name} × ${qty} ${baseUnit(it.unit)} สำเร็จ (คงเหลือ ${it.qty} ${baseUnit(it.unit)})${txType === 'out' && it.soldOut ? ' — ของหมดแล้ว ปิดการเบิกอัตโนมัติ ⛔' : ''}`);
   if (txType === 'out' && it.qty <= it.min) lowStockAlert(it);
   unpick(); setStatus('พร้อมสแกนรายการถัดไป ✨', 'ok');
   refreshAll();
@@ -2544,6 +2550,7 @@ function setDashSeg(d){
   $$('#dSeg button').forEach(b => b.classList.toggle('on', b.dataset.d === d));
   try { localStorage.setItem('dashSeg', d); } catch (e) {}
   if (d === 'ov') setTimeout(() => { try { chBar?.resize(); chDonut?.resize(); } catch (e) {} }, 30);
+  if (d === 'stat') { try { svLoad(); } catch (e) {} }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#dSeg button'); if (b) setDashSeg(b.dataset.d); });
 { const initSeg = () => { let d = 'ov'; try { d = localStorage.getItem('dashSeg') || 'ov'; } catch (e) {} setDashSeg(d); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initSeg); else initSeg(); }
@@ -2578,6 +2585,70 @@ function loanStats(m, y){
   const bad = ret.filter(l => LOAN_BAD(l.ret.cond));
   return {made: made.length, ret: ret.length, onTime, pct: ret.length ? Math.round(onTime / ret.length * 100) : null, open: open.length, late, units, items, bad};
 }
+/* ===== สรุปแบบประเมินความพึงพอใจ (ดึงจากชีตผลคำตอบ Google Form) ===== */
+const SURVEY_SHEET_ID = '1gUYowZZWGftgpUU8c1vnmLH1ibbElDpRV2gFahxqL84';
+const SV = {data: null, at: 0, err: '', busy: false, key: 'stockmed1_survey_cache'};
+try { const c = JSON.parse(localStorage.getItem(SV.key) || 'null'); if (c && c.data) { SV.data = c.data; SV.at = c.at; } } catch {}
+function svLevel(x){ return x >= 4.21 ? 'มากที่สุด' : x >= 3.41 ? 'มาก' : x >= 2.61 ? 'ปานกลาง' : x >= 1.81 ? 'น้อย' : 'น้อยที่สุด'; }
+function svLoad(force){
+  if (SV.busy || (!force && SV.data && Date.now() - SV.at < 3 * 60 * 1000)) { svRender(); return; }
+  SV.busy = true; SV.err = ''; svRender();
+  const cb = '__svCb' + Date.now(), sc = document.createElement('script');
+  let done = false;
+  const fin = err => { if (done) return; done = true; SV.busy = false; if (err) SV.err = err; try { delete window[cb]; } catch { window[cb] = undefined; } sc.remove(); svRender(); };
+  window[cb] = res => {
+    try {
+      if (!res || res.status === 'error') throw new Error('err');
+      const cols = res.table.cols.map(c => String(c.label || '').trim());
+      const rows = (res.table.rows || []).map(r => (r.c || []).map(x => x == null ? null : (x.v != null ? x.v : x.f)));
+      SV.data = {cols, rows}; SV.at = Date.now();
+      try { localStorage.setItem(SV.key, JSON.stringify({data: SV.data, at: SV.at})); } catch {}
+      fin('');
+    } catch (e) { fin('read'); }
+  };
+  sc.onerror = () => fin('net');
+  setTimeout(() => fin('timeout'), 15000);
+  sc.src = `https://docs.google.com/spreadsheets/d/${SURVEY_SHEET_ID}/gviz/tq?headers=1&tqx=out:json;responseHandler:${cb}&_=${Date.now()}`;
+  document.head.appendChild(sc);
+}
+function svSummary(d){
+  const cols = d.cols, rows = d.rows.filter(r => r.some(v => v !== null && v !== ''));
+  const iRole = cols.findIndex(c => c.includes('บทบาท'));
+  const items = cols.map((c, i) => ({c, i, m: c.match(/^(\d+)\.\s*(.*)$/)})).filter(o => o.m).map(o => {
+    const vals = rows.map(r => Number(r[o.i])).filter(v => v >= 1 && v <= 5);
+    const avg = vals.length ? vals.reduce((a, v) => a + v, 0) / vals.length : null;
+    return {no: +o.m[1], title: o.m[2], n: vals.length, avg};
+  }).sort((a, b) => a.no - b.no);
+  const admin = iRole < 0 ? 0 : rows.filter(r => String(r[iRole] || '').includes('ผู้ดูแล')).length;
+  const tKey = [['ชอบ', 'ชอบที่สุด'], ['ปัญหา', 'ปัญหาที่พบ'], ['ปรับปรุง', 'อยากให้ปรับปรุง']];
+  const comments = [];
+  rows.slice().reverse().forEach(r => tKey.forEach(([k, lb]) => { const i = cols.findIndex(c => c.includes(k) && !/^\d+\./.test(c)); const v = i >= 0 ? String(r[i] || '').trim() : ''; if (v && v !== '-') comments.push({lb, v}); }));
+  const scored = items.filter(o => o.avg !== null);
+  const all = scored.length ? scored.reduce((a, o) => a + o.avg, 0) / scored.length : null;
+  const overall = (items.find(o => o.no === 11) || {}).avg ?? null;
+  return {n: rows.length, admin, user: rows.length - admin, items, all, overall, comments};
+}
+function svRender(){
+  const box = document.getElementById('stSurvey'); if (!box) return;
+  const F = v => v === null || v === undefined ? '–' : v.toFixed(2);
+  const sub = document.getElementById('svSub');
+  if (sub) sub.textContent = 'รวมทุกคำตอบจาก Google Form ไม่แยกตามเดือน' + (SV.at ? ' · อัปเดต ' + fmtDT(SV.at) : '') + (SV.busy ? ' · กำลังโหลด…' : '');
+  if (!SV.data) {
+    box.innerHTML = SV.busy ? '<p class="muted small">กำลังโหลดผล…</p>'
+      : `<p class="small" style="margin:0;color:#c0392b">ยังดึงผลแบบประเมินไม่ได้</p><p class="small muted" style="margin:4px 0 0">ต้องต่ออินเทอร์เน็ต และผู้ดูแลต้องเปิดชีต "ผลแบบประเมินความพึงพอใจ OPD MED1" แล้วกด แชร์ → การเข้าถึงทั่วไป: ทุกคนที่มีลิงก์ → ผู้มีสิทธิ์อ่าน</p>`;
+    return;
+  }
+  const r = svSummary(SV.data);
+  if (!r.n) { box.innerHTML = '<p class="muted small" style="margin:0">ยังไม่มีผู้ตอบแบบประเมิน</p>'; return; }
+  const good = x => x === null ? '' : x >= 4 ? 'good' : 'bad';
+  box.innerHTML = `<div class="st-k"><div>ผู้ตอบ (คน)<b>${r.n}</b></div><div>ผู้ใช้ / ผู้ดูแล<b>${r.user}/${r.admin}</b></div>
+    <div class="${good(r.overall)}">พึงพอใจโดยรวม<b>${F(r.overall)}</b>${r.overall !== null ? `<span class="small">${svLevel(r.overall)} · เป้า ≥ 4.00</span>` : ''}</div>
+    <div class="${good(r.all)}">เฉลี่ยทุกข้อ<b>${F(r.all)}</b>${r.all !== null ? `<span class="small">${svLevel(r.all)}</span>` : ''}</div></div>
+    <table class="st-t"><thead><tr><th style="width:56%">ข้อ</th><th>เฉลี่ย</th><th>ระดับ</th><th>ตอบ</th></tr></thead><tbody>${r.items.map(o => `<tr><td class="l">${o.no}. ${esc(o.title)}</td><td>${F(o.avg)}${o.avg !== null ? `<div class="sv-bar"><i style="width:${Math.round(o.avg / 5 * 100)}%"></i></div>` : ''}</td><td>${o.avg !== null ? svLevel(o.avg) : '–'}</td><td>${o.n}</td></tr>`).join('')}</tbody></table>
+    ${r.comments.length ? `<div class="small muted" style="margin:12px 0 0">ข้อเสนอแนะล่าสุด</div><ul class="sv-c">${r.comments.slice(0, 6).map(c => `<li><span class="tg">${c.lb}</span>${esc(c.v)}</li>`).join('')}</ul>` : ''}
+    ${SV.err ? '<p class="small muted" style="margin:8px 0 0">⚠️ อัปเดตล่าสุดไม่สำเร็จ — แสดงผลที่บันทึกไว้ครั้งก่อน</p>' : ''}`;
+}
+document.addEventListener('click', e => { if (e.target.closest('#svRefresh')) svLoad(true); else if (e.target.closest('[data-survey]') && !e.target.closest('#moreMenu')) window.open(SURVEY_URL, '_blank', 'noopener'); });
 function renderStats(){
   const m = +$('#dMonth').value, y = +$('#dYear').value, so = stockoutStats(m, y), ls = loanStats(m, y), N = v => Number(v || 0).toLocaleString('th-TH');
   $('#stOut').innerHTML = `<div class="st-k"><div class="${so.times ? 'bad' : 'good'}">ของหมด (ครั้ง)<b>${N(so.times)}</b></div><div class="${so.days ? 'bad' : 'good'}">รวมวันที่ขาด<b>${N(so.days)}</b></div><div>รายการที่เคยขาด<b>${N(so.nItems)}</b></div><div class="${so.items.some(r => r.still) ? 'bad' : 'good'}">ยังหมดอยู่<b>${N(so.items.filter(r => r.still).length)}</b></div></div>`
@@ -2591,6 +2662,7 @@ function renderStats(){
 function renderDash(){
   try { renderCompare(); } catch (e) { console.warn(e); }
   try { renderStats(); } catch (e) { console.warn(e); }
+  try { const v = $('#view-dash'); if (v && v.dataset.d === 'stat' && v.offsetParent) svLoad(); else svRender(); } catch (e) { console.warn(e); }
   const tx = monthTx(), outs = tx.filter(t => t.type === 'out'), ins = tx.filter(t => t.type === 'in');
   const sum = a => a.reduce((s, t) => s + t.qty, 0);
   const low = S.items.filter(i => statusOf(i) === 'low').length, out = S.items.filter(i => statusOf(i) === 'out').length;
@@ -2634,16 +2706,17 @@ function renderHist(){
   const rows = monthTx().filter(t => !f || t.type === f).sort((a, b) => b.ts - a.ts);
   $('#hist').innerHTML = rows.length ? `<table class="t"><thead><tr><th>วันที่</th><th>ประเภท</th><th>รายการ</th><th class="n">จำนวน</th><th>ผู้เบิก</th><th></th></tr></thead><tbody>${rows.map(t => `
     <tr><td class="small">${fmtDT(t.ts)}</td><td class="${t.type === 'in' ? 'tin' : 'tout'}">${t.type === 'in' ? ci('in', 'sm') + ' รับ' : ci('out', 'sm') + ' เบิก'}</td>
-    <td><span translate="no">${esc(t.name)}</span><div class="small muted">${t.code}${t.note ? ' · ' + esc(t.note) : ''}</div></td><td class="n">${t.qty}</td>
+    <td><span translate="no">${esc(t.name)}</span><div class="small muted">${t.code}${t.note ? ' · ' + esc(t.note) : ''}</div></td><td class="n">${t.qty}<div class="small muted">${esc(txUnit(t))}</div></td>
     <td class="small">${esc(t.by)}<div class="muted">${esc(t.dept || '')}</div></td>
     <td><button class="icon-btn" data-undo="${t.id}" title="ยกเลิกรายการ (คืนยอด)">↩️</button></td></tr>`).join('')}</tbody></table>`
     : `<div class="empty small">ไม่มีรายการ</div>`;
 }
+function txUnit(t){ return baseUnit(t.unit || (BYCODE.get(t.code) || {}).unit || ''); }
 function undoTx(id){
   const t = S.tx.find(x => x.id === id); if (!t) return;
   const it = BYCODE.get(t.code);
   if (it && t.type === 'in' && it.qty - t.qty < 0) return toast('ยกเลิกไม่ได้ ยอดคงเหลือจะติดลบ', 'err');
-  if (!confirm(`ยกเลิกรายการ ${t.type === 'in' ? 'รับเข้า' : 'เบิก'} "${t.name}" × ${t.qty} และคืนยอดสต็อก?`)) return;
+  if (!confirm(`ยกเลิกรายการ ${t.type === 'in' ? 'รับเข้า' : 'เบิก'} "${t.name}" × ${t.qty} ${txUnit(t)} และคืนยอดสต็อก?`)) return;
   if (it) { it.qty += t.type === 'in' ? -t.qty : t.qty; if (it.qty <= 0) { it.soldOut = true; it.autoSold = true; } else if (it.soldOut && it.autoSold) { it.soldOut = false; it.autoSold = false; } }
   S.tx = S.tx.filter(x => x.id !== id); save(); toast('ยกเลิกรายการแล้ว'); refreshAll();
 }
@@ -3525,7 +3598,7 @@ function wire(){
   $$('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
   $('#btnMore').addEventListener('click', e => { e.stopPropagation(); $('#moreMenu').classList.remove('desk'); $('#moreMenu').classList.toggle('hidden'); });
   $('#btnMoreDesk').addEventListener('click', e => { e.stopPropagation(); const m = $('#moreMenu'); m.classList.add('desk'); m.classList.toggle('hidden'); });
-  $('#moreMenu').addEventListener('click', e => { const v = e.target.closest('[data-video]'); if (v) { $('#moreMenu').classList.add('hidden'); openVideo(v.dataset.video); return; } const b = e.target.closest('[data-manual]'); if (!b) return; $('#moreMenu').classList.add('hidden'); openManual(b.dataset.manual); });
+  $('#moreMenu').addEventListener('click', e => { if (e.target.closest('[data-survey]')) { $('#moreMenu').classList.add('hidden'); window.open(SURVEY_URL, '_blank', 'noopener'); return; } const v = e.target.closest('[data-video]'); if (v) { $('#moreMenu').classList.add('hidden'); openVideo(v.dataset.video); return; } const b = e.target.closest('[data-manual]'); if (!b) return; $('#moreMenu').classList.add('hidden'); openManual(b.dataset.manual); });
   document.addEventListener('click', e => { if (!e.target.closest('#moreMenu')) $('#moreMenu').classList.add('hidden'); if (!e.target.closest('.search-wrap')) hideSugg(); });
   $$('[data-open-scan]').forEach(b => b.addEventListener('click', () => openScan()));
   $$('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) { m.classList.remove('open'); if (m.id === 'mScan') { stopCam(); endLoanScan(); } } }));
@@ -3592,7 +3665,7 @@ function wire(){
     createFromQuery(c.dataset.createScan, code => { $('#typeResults').innerHTML = ''; $('#codeIn').value = ''; pickItem(code, false); setStatus(`✅ สร้างรายการ ${code} แล้ว`, 'ok'); }); });
   $('#impTable').addEventListener('click', e => { const c = e.target.closest('[data-create-imp]'); if (c) createFromImport(+c.dataset.createImp); });
   $('#btnTestScan').addEventListener('click', testScan);
-  $('#txType').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if (b) setTxType(b.dataset.type); });
+  $('#txType').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if (!b) return; if (b.dataset.type === 'in' && txType !== 'in') adminGate('รับของเข้าคลัง', () => setTxType('in')); else setTxType(b.dataset.type); });
   $$('[data-q]').forEach(b => b.addEventListener('click', () => bumpQty(+b.dataset.q)));
   $('#btnUnpick').addEventListener('click', () => { unpick(); setStatus(''); });
   $('#txForm').addEventListener('submit', e => { e.preventDefault(); commitTx(); });
@@ -3684,6 +3757,7 @@ const MANUALS = {
 };
 
 const VIDEO_TITLE = {'tutorial-user.mp4': 'วิดีโอสอน ผู้ใช้งาน', 'tutorial-admin.mp4': 'วิดีโอสอน ผู้ดูแลระบบ'};
+const SURVEY_URL = 'https://docs.google.com/forms/d/1_JHxFvaxhmAoHnzHW4OKtC6lcg9upO8Mt10suH1ht4Q/viewform';
 const MANUAL_TITLE = {user: 'คู่มือผู้ใช้งาน', admin: 'คู่มือผู้ดูแลระบบ'};
 let dvTok = 0;
 function showDoc(kind, url, title){
