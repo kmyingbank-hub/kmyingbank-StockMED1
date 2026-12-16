@@ -809,6 +809,7 @@ header.top{border-bottom:3px solid #fff!important;box-shadow:0 0 0 1px rgba(47,7
           <button class="btn ghost sm" data-sync="push">⬆️ ส่งข้อมูลเครื่องนี้ขึ้นทับ</button>
           <button class="btn danger sm" data-sync="off">ยกเลิกการเชื่อมต่อ</button>
         </div>
+        <h3>🛟 ข้อมูลสำรองในเครื่องนี้</h3><p class="muted small" style="margin-top:0">สำรองอัตโนมัติทุก 6 ชั่วโมง และก่อนข้อมูลลดลงผิดปกติ (เก็บ 8 ชุดล่าสุด) · กู้คืนได้เฉพาะผู้ดูแล</p><div id="bkList" style="margin-bottom:10px"></div>
         <div class="row" style="margin-top:8px"><button class="btn ghost sm" data-sync="script">📜 วิธีตั้งค่า + สคริปต์สำหรับ Google Sheets</button></div>
         <div id="syncScript" class="hidden" style="margin-top:8px">
           <ol class="small" style="padding-left:20px;margin:6px 0">
@@ -2712,7 +2713,8 @@ function renderHist(){
     : `<div class="empty small">ไม่มีรายการ</div>`;
 }
 function txUnit(t){ return baseUnit(t.unit || (BYCODE.get(t.code) || {}).unit || ''); }
-function undoTx(id){
+function undoTx(id){ adminGate('ยกเลิกรายการเบิก–รับ', () => undoTxRaw(id)); }
+function undoTxRaw(id){
   const t = S.tx.find(x => x.id === id); if (!t) return;
   const it = BYCODE.get(t.code);
   if (it && t.type === 'in' && it.qty - t.qty < 0) return toast('ยกเลิกไม่ได้ ยอดคงเหลือจะติดลบ', 'err');
@@ -3420,7 +3422,8 @@ function renderImpHist(){
     <tr><td class="small">${fmtDT(x.ts)}</td><td>${esc(x.no || '—')}</td><td class="small">${esc(x.date || '')}</td><td class="n">${x.count}</td><td class="n">${x.total}</td><td class="small">${esc(x.by || '')}</td>
     <td><button class="btn danger sm" data-impundo="${x.id}">↩️ ยกเลิกเอกสาร</button></td></tr>`).join('')}</tbody></table>` : '<p class="muted small">ยังไม่มีการนำเข้า</p>';
 }
-function undoImport(id){
+function undoImport(id){ adminGate('ยกเลิกเอกสารนำเข้า', () => undoImportRaw(id)); }
+function undoImportRaw(id){
   const x = S.imports.find(i => i.id === id); if (!x) return;
   const txs = S.tx.filter(t => x.txIds.includes(t.id));
   const bad = txs.filter(t => { const it = BYCODE.get(t.code); return it && it.qty - t.qty < 0; });
@@ -3556,12 +3559,15 @@ async function testEmail(){
 }
 function backup(){ download(`OPD-MED1_backup_${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(S, null, 1), 'application/json'); }
 async function restore(file){
-  try { const x = JSON.parse(await file.text()); if (!Array.isArray(x.items)) throw new Error('ไฟล์ไม่ถูกต้อง (ไม่มี items)');
+  if (adminHasPin() && !adminUnlocked()) return adminGate('นำเข้าไฟล์สำรอง', () => restore(file));
+  try { await bkSnap('ก่อนนำเข้าไฟล์สำรอง'); const x = JSON.parse(await file.text()); if (!Array.isArray(x.items)) throw new Error('ไฟล์ไม่ถูกต้อง (ไม่มี items)');
     if (!confirm(`นำเข้าข้อมูล ${x.items.length} รายการ / ${(x.tx || []).length} ธุรกรรม แทนข้อมูลปัจจุบัน?`)) return;
     S = normalizeState(x); reindex(); save(); afterDataChange(); toast('นำเข้าข้อมูลแล้ว'); }
   catch (e) { toast('นำเข้าไม่สำเร็จ: ' + e.message, 'err'); }
 }
-async function resetAll(){
+function resetAll(){ adminGate('รีเซ็ตข้อมูลทั้งหมด', resetAllRaw); }
+async function resetAllRaw(){
+  await bkSnap('ก่อนรีเซ็ต');
   if (!confirm('รีเซ็ตรายการวัสดุ ยอดคงเหลือ ประวัติเบิก-รับ และการแจ้งเตือน กลับเป็นค่าเริ่มต้นทั้งหมด?\n(แนะนำให้กด "สำรองข้อมูล" ก่อน)')) return;
   const keepEmail = {...S.settings};
   S = defaultState(); S.settings = {...S.settings, email: keepEmail.email, mode: keepEmail.mode, ejsService: keepEmail.ejsService, ejsTemplate: keepEmail.ejsTemplate, ejsKey: keepEmail.ejsKey, webhook: keepEmail.webhook};
@@ -4064,6 +4070,12 @@ const SYNC = {
 };
 const SJ = x => JSON.stringify(x === undefined ? null : x);
 function syncShareable(st){ const o = {...st}; SYNC_LOCAL_ONLY.forEach(k => delete o[k]); return JSON.parse(JSON.stringify(o)); }
+function syncCounts(st){ st = st || {}; return {tx: (st.tx || []).length, imp: (st.imports || []).length, loans: (st.loans || []).length, cnt: (st.stocktakes || []).length, stock: (st.items || []).filter(i => Number(i.qty) > 0).length}; }
+/** ข้อมูล b ลดลงจาก a ผิดปกติ (เช่น ถูกรีเซ็ต/ล้าง) */
+function syncShrink(a, b){
+  const A = syncCounts(a), B = syncCounts(b), sa = A.tx + A.imp + A.loans + A.cnt, sb = B.tx + B.imp + B.loans + B.cnt;
+  return (sa - sb >= 5 && sb < sa * 0.6) || (A.stock >= 5 && B.stock === 0) || (A.loans >= 1 && B.loans === 0 && A.tx >= 5 && B.tx === 0);
+}
 function syncScore(st){ return st ? (st.tx || []).length + (st.stocktakes || []).length + (st.imports || []).length + (st.loans || []).length : 0; }
 
 /* ---------- รวมข้อมูล 3 ทาง: ฐานเดิม (B) · เครื่องนี้ (L) · ข้อมูลกลาง (R) ---------- */
@@ -4120,6 +4132,7 @@ async function syncCall(payload){
   } finally { clearTimeout(t); }
 }
 function syncApply(next){
+  try { const cur = syncShareable(S); if (syncShrink(cur, next)) bkSnap('ก่อนรับข้อมูลกลางที่ลดลง', cur); } catch {}
   const keep = {}; SYNC_LOCAL_ONLY.forEach(k => keep[k] = S[k]);
   S = normalizeState({...JSON.parse(JSON.stringify(next)), ...keep}); reindex();
   SYNC.applying = true; try { save(); } finally { SYNC.applying = false; }
@@ -4150,6 +4163,12 @@ async function syncNow(mode){
       if (SJ(next) !== SJ(local)) syncApply(next);
       const now = syncShareable(S);
       if (srv.state && SJ(now) === SJ(srv.state)) { SYNC.saveBase(srv.state, srv.rev); break; }
+      if (!force && srv.state && syncShrink(srv.state, now)) {           // ป้องกันข้อมูลกลางถูกล้างโดยไม่ตั้งใจ
+        await bkSnap('ก่อนซิงก์ — ข้อมูลเครื่องนี้ลดลงผิดปกติ', now);
+        const C = syncCounts(srv.state), M = syncCounts(now);
+        const okPush = (!adminHasPin() || adminUnlocked()) && confirm(`⚠️ ข้อมูลในเครื่องนี้น้อยกว่าข้อมูลกลางมาก\n\nข้อมูลกลาง: มีของ ${C.stock} · เบิก–รับ ${C.tx} · นำเข้า ${C.imp} · ใบยืม ${C.loans}\nเครื่องนี้: มีของ ${M.stock} · เบิก–รับ ${M.tx} · นำเข้า ${M.imp} · ใบยืม ${M.loans}\n\nกด "ตกลง" = ส่งข้อมูลเครื่องนี้ขึ้นทับจริง ๆ\nกด "ยกเลิก" = ใช้ข้อมูลกลางแทน (แนะนำ)`);
+        if (!okPush) { syncApply(srv.state); SYNC.saveBase(srv.state, srv.rev); toast('🛟 ไม่ได้ส่งข้อมูลที่ลดลงผิดปกติ — ใช้ข้อมูลกลางแทน', 'warn', 7000); break; }
+      }
       const res = await syncCall({action: 'put', baseRev: srv.rev || 0, force, state: now});
       if (res.ok) { SYNC.saveBase(now, res.rev); break; }
       srv = res;                                                           // มีเครื่องอื่นบันทึกก่อน → รวมใหม่แล้วส่งอีกครั้ง
@@ -4167,6 +4186,49 @@ window.syncSchedule = function(){
   clearTimeout(SYNC.timer); SYNC.timer = setTimeout(() => syncNow(), 1200);
   if (SYNC.state === 'ok') { SYNC.state = 'pending'; syncUI(); }
 };
+
+
+/* ===== สำรองข้อมูลอัตโนมัติ (เก็บในเครื่อง ล่าสุด 8 ชุด) ===== */
+const BK = {max: 8, every: 6 * 3600 * 1000, lsKey: 'stockmed1_backups'};
+async function bkList(){
+  try { const l = await IDB.kvGet('backups'); if (Array.isArray(l)) return l; } catch {}
+  try { return JSON.parse(localStorage.getItem(BK.lsKey) || '[]'); } catch { return []; }
+}
+async function bkSave(l){
+  try { await IDB.kvPut('backups', l); return; } catch {}
+  try { localStorage.setItem(BK.lsKey, JSON.stringify(l.slice(0, 3))); } catch {}
+}
+async function bkSnap(reason, st){
+  try {
+    st = JSON.parse(JSON.stringify(st || syncShareable(S)));
+    const n = syncCounts(st); if (!n.tx && !n.imp && !n.loans && !n.cnt && !n.stock) return;   // ไม่สำรองข้อมูลว่าง
+    let l = await bkList();
+    if (l[0] && SJ(l[0].state) === SJ(st)) return;
+    l.unshift({ts: Date.now(), reason, n, state: st}); l = l.slice(0, BK.max);
+    await bkSave(l); bkRender();
+  } catch (e) { console.warn('backup', e); }
+}
+async function bkAuto(){ const l = await bkList(); if (!l[0] || Date.now() - l[0].ts > BK.every) bkSnap('อัตโนมัติ'); }
+async function bkRender(){
+  const box = document.getElementById('bkList'); if (!box) return;
+  const l = await bkList();
+  box.innerHTML = l.length ? `<table class="st-t"><thead><tr><th style="width:34%">เวลา</th><th>มีของ</th><th>เบิก–รับ</th><th>นำเข้า</th><th>ใบยืม</th><th></th></tr></thead><tbody>${l.map((b, i) => `<tr><td class="l">${fmtDT(b.ts)}<div class="small muted">${esc(b.reason || '')}</div></td><td>${b.n.stock}</td><td>${b.n.tx}</td><td>${b.n.imp}</td><td>${b.n.loans}</td><td><button class="btn ghost sm" data-bk="${i}">กู้คืน</button></td></tr>`).join('')}</tbody></table>`
+    : '<p class="muted small" style="margin:0">ยังไม่มีข้อมูลสำรอง — ระบบจะสำรองให้อัตโนมัติทุก 6 ชั่วโมง และก่อนข้อมูลลดลงผิดปกติ</p>';
+}
+function bkRestore(i){
+  adminGate('กู้คืนข้อมูลสำรอง', async () => {
+    const l = await bkList(), b = l[i]; if (!b) return;
+    if (!confirm(`กู้คืนข้อมูลสำรองเมื่อ ${fmtDT(b.ts)}?\n\nมีของ ${b.n.stock} · เบิก–รับ ${b.n.tx} · นำเข้า ${b.n.imp} · ใบยืม ${b.n.loans}\n\nข้อมูลปัจจุบันจะถูกสำรองไว้ก่อน${SYNC.url() ? ' และข้อมูลชุดนี้จะถูกส่งขึ้นข้อมูลกลางให้ทุกเครื่อง' : ''}`)) return;
+    await bkSnap('ก่อนกู้คืน');
+    const keep = {}; SYNC_LOCAL_ONLY.forEach(k => keep[k] = S[k]);
+    S = normalizeState({...JSON.parse(JSON.stringify(b.state)), ...keep}); reindex();
+    SYNC.applying = true; try { save(); } finally { SYNC.applying = false; }
+    afterDataChange(); toast('🛟 กู้คืนข้อมูลสำรองแล้ว');
+    if (SYNC.url()) syncNow('push');
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-bk]'); if (b) bkRestore(+b.dataset.bk); });
+setTimeout(() => { bkAuto(); bkRender(); }, 5000); setInterval(bkAuto, 30 * 60 * 1000);
 
 /* ---------- หน้าจอ ---------- */
 function syncUI(){
@@ -4206,8 +4268,8 @@ function syncShareLink(){
     const a = b.dataset.sync;
     if (a === 'connect') syncConnect($('#syncUrl').value);
     else if (a === 'now') syncNow();
-    else if (a === 'push') { if (confirm('ส่งข้อมูลทั้งหมดของเครื่องนี้ขึ้นไปทับข้อมูลกลาง?\nทุกเครื่องจะเห็นข้อมูลชุดนี้')) syncNow('push'); }
-    else if (a === 'pull') { if (confirm('ดึงข้อมูลกลางมาทับข้อมูลในเครื่องนี้?')) syncNow('pull'); }
+    else if (a === 'push') adminGate('ส่งข้อมูลขึ้นทับข้อมูลกลาง', () => { if (confirm('ส่งข้อมูลทั้งหมดของเครื่องนี้ขึ้นไปทับข้อมูลกลาง?\nทุกเครื่องจะเห็นข้อมูลชุดนี้')) syncNow('push'); });
+    else if (a === 'pull') adminGate('ดึงข้อมูลกลางมาทับ', () => { if (confirm('ดึงข้อมูลกลางมาทับข้อมูลในเครื่องนี้?')) syncNow('pull'); });
     else if (a === 'off') { if (confirm('ยกเลิกการเชื่อมต่อข้อมูลกลางในเครื่องนี้?')) syncConnect(''); }
     else if (a === 'share') syncShareLink();
     else if (a === 'script') { const t = $('#syncScript'); t.classList.toggle('hidden'); }
